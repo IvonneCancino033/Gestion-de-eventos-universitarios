@@ -1,5 +1,6 @@
 
 #vistas de la pagina web
+from django import transaction
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
@@ -13,6 +14,7 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
+
 
 
 # --- VISTA PRINCIPAL ---
@@ -75,6 +77,7 @@ def lista_eventos(request):
     return render(request, 'core/evento_list.html', {'eventos': eventos})
 
 @login_required
+@grupo_requerido("Organizador", "Administrador")
 def crear_evento(request):
     if request.method == 'POST':
         form = EventoForm(request.POST)
@@ -192,8 +195,10 @@ def inscribirse_en_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
 
     if request.method == 'POST':
-        ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
-        disponibles = evento.cupo_maximo - ocupados
+        with transaction.atomic(): #es lo mismo de with lock cuando ocupamos hebras en algoritmos
+            evento = Evento.objects.select_for_update.get(pk=pk) #bloquea el evento mientras un usuario se inscribe para evitar condicion de carrera
+            ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
+            disponibles = evento.cupo_maximo - ocupados
 
     #para poder inscribirse el evento debe estar abierto a inscripciones
         if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
