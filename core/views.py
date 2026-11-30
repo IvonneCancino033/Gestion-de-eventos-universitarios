@@ -1,6 +1,6 @@
 
 #vistas de la pagina web
-from django import transaction
+from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
@@ -196,28 +196,28 @@ def inscribirse_en_evento(request, pk):
 
     if request.method == 'POST':
         with transaction.atomic(): #es lo mismo de with lock cuando ocupamos hebras en algoritmos
-            evento = Evento.objects.select_for_update.get(pk=pk) #bloquea el evento mientras un usuario se inscribe para evitar condicion de carrera
+            evento = Evento.objects.select_for_update().get(pk=pk) #bloquea el evento mientras un usuario se inscribe para evitar condicion de carrera
             ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
             disponibles = evento.cupo_maximo - ocupados
 
-    #para poder inscribirse el evento debe estar abierto a inscripciones
-        if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
-            messages.error (request, "Este evento ya no acepta más inscripciones.")
-    #no se puede inscribir en un evento terminado
-        elif evento.fecha_fin <= timezone.now():
-            messages.error (request, "Este evento ha finalizado.") 
-    #no puede tener dos inscripciones activas en el mismo evento 
+        #para poder inscribirse el evento debe estar abierto a inscripciones
+            if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
+                messages.error (request, "Este evento ya no acepta más inscripciones.")
+        #no se puede inscribir en un evento terminado
+            elif evento.fecha_fin <= timezone.now():
+                messages.error (request, "Este evento ha finalizado.") 
+        #no puede tener dos inscripciones activas en el mismo evento 
 
-        elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
-            messages.error (request, "Ya estás inscrito en este evento.")
+            elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
+                messages.error (request, "Ya estás inscrito en este evento.")
 
-    #para poder inscribirse debe haber al menos un cupo
-        elif disponibles <= 0:
-            messages.error(request, "No hay cupos disponibles para este evento.")
+        #para poder inscribirse debe haber al menos un cupo
+            elif disponibles <= 0:
+                messages.error(request, "No hay cupos disponibles para este evento.")
 
-        else:
-            Inscripcion.objects.create(usuario=request.user, evento=evento)
-            messages.success(request, f"Te inscribiste en {evento.nombre}.")
+            else:
+                Inscripcion.objects.create(usuario=request.user, evento=evento)
+                messages.success(request, f"Te inscribiste en {evento.nombre}.")
 
     return redirect ('lista_eventos')
 
