@@ -21,7 +21,7 @@ urlpatterns = [
     path('eventos/reagendar/<int:pk>/', views.reagendar_evento, name='reagendar_evento'),
     path('eventos/inscripciones/', views.consultar_inscripciones, name='consultar_inscripciones'),
     path('mis-inscripciones/', views.mis_inscripciones, name='mis_inscripciones'),
-
+    path('mis-inscripciones/cancelar/<int:pk>/', views.cancelar_inscripcion, name='cancelar_inscripcion'),
     # lugares
     path('lugares/', views.lista_lugares, name='lista_lugares'),
     path('lugares/nuevo/', views.crear_lugar, name='crear_lugar'),

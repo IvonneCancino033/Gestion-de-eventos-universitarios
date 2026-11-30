@@ -3,6 +3,14 @@
 {% block title %}Mis inscripciones{% endblock %}
 
 {% block content %}
+
+<!-- mensajes de exito o error -->
+{% for mensaje in messages %}
+    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+        {{ mensaje }}
+    </div>
+{% endfor %}
+
 <div class="container py-5">
     <div class="mb-4">
         <h1 class="h3 mb-1">Mis inscripciones</h1>
@@ -21,6 +29,7 @@
                             <th>Lugar</th>
                             <th>Estado del evento</th>
                             <th>Mi inscripción</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -38,6 +47,17 @@
                                     <span class="badge badge-estado estado-{{ inscripcion.estado }}">
                                         {{ inscripcion.get_estado_display }}
                                     </span>
+                                </td>
+                                <td>
+                                    {% if inscripcion.estado == 'ACTIVA' %}
+                                        <form method="post" action="{% url 'cancelar_inscripcion' inscripcion.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('¿Quieres cancelar tu inscripción a este evento?');">
+                                                Cancelar inscripción
+                                            </button>
+                                        </form>
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}
