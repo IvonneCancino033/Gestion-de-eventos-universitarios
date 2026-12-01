@@ -13,6 +13,7 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
+from django.core.paginator import Paginator
 
 
 # --- VISTA PRINCIPAL ---
@@ -167,6 +168,11 @@ def buscar_eventos(request):
         .order_by("fecha_inicio") 
     )
 
+    # Issue #52: Ocultar eventos finalizados si el usuario no es staff/admin ni organizador
+    es_admin_o_staff = request.user.is_staff or request.user.is_superuser
+    if not es_admin_o_staff and not request.user.groups.filter(name="Organizador").exists():
+        eventos_list = eventos_list.filter(fecha_fin__gt=timezone.now())
+
     if form.is_valid():
         datos = form.cleaned_data
         if datos["nombre"]:
@@ -181,6 +187,11 @@ def buscar_eventos(request):
             )
         if datos["estado"]:
             eventos = eventos.filter(estado=datos["estado"])
+    
+    # Issue #63: Paginación de 6 eventos por página
+    paginator = Paginator(eventos, 6)
+    page_number = request.GET.get('page')
+    eventos = paginator.get_page(page_number)
 
     return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos})
 
