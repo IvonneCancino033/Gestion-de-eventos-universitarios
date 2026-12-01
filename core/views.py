@@ -13,6 +13,7 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
+from django.utils.dateparse import parse_date
 
 
 # --- VISTA PRINCIPAL ---
@@ -71,8 +72,38 @@ def editar_categoria(request, pk):
 # --- VISTAS DE EVENTOS ---
 @login_required
 def lista_eventos(request):
-    eventos = Evento.objects.all().order_by('-fecha_inicio')
-    return render(request, 'core/evento_list.html', {'eventos': eventos})
+    eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
+
+    # Obtener parámetros del filtro GET
+    categoria_id = request.GET.get('categoria', '').strip()
+    fecha_desde = request.GET.get('fecha_desde', '').strip()
+    fecha_hasta = request.GET.get('fecha_hasta', '').strip()
+
+    # Filtrar por categoría
+    if categoria_id:
+        eventos = eventos.filter(categoria_id=categoria_id)
+
+    # Filtrar por fecha desde (fecha_inicio mayor o igual)
+    if fecha_desde:
+        f_desde = parse_date(fecha_desde)
+        if f_desde:
+            eventos = eventos.filter(fecha_inicio__date__gte=f_desde)
+
+    # Filtrar por fecha hasta (fecha_fin menor o igual)
+    if fecha_hasta:
+        f_hasta = parse_date(fecha_hasta)
+        if f_hasta:
+            eventos = eventos.filter(fecha_fin__date__lte=f_hasta)
+
+    categorias = Categoria.objects.all().order_by('nombre')
+
+    return render(request, 'core/evento_list.html', {
+        'eventos': eventos,
+        'categorias': categorias,
+        'categoria_seleccionada': categoria_id,
+        'fecha_desde': fecha_desde,
+        'fecha_hasta': fecha_hasta,
+    })
 
 @login_required
 def crear_evento(request):
