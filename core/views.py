@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
-
+from django.utils.dateparse import parse_date
 
 # --- VISTA PRINCIPAL ---
 @login_required
@@ -71,8 +71,44 @@ def editar_categoria(request, pk):
 # --- VISTAS DE EVENTOS ---
 @login_required
 def lista_eventos(request):
-    eventos = Evento.objects.all().order_by('-fecha_inicio')
-    return render(request, 'core/evento_list.html', {'eventos': eventos})
+    eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
+
+    # Issue Ocultar eventos finalizados si el usuario no es organizador ni admin
+    es_admin_o_staff = request.user.is_staff or request.user.is_superuser
+    # Si tampoco es organizador de ningún evento, filtramos los finalizados para participantes
+    if not es_admin_o_staff and not request.user.groups.filter(name="Organizador").exists():
+        eventos = eventos.filter(fecha_fin__gt=timezone.now())
+
+    # Obtener parámetros del filtro GET (#53)
+    categoria_id = request.GET.get('categoria', '').strip()
+    fecha_desde = request.GET.get('fecha_desde', '').strip()
+    fecha_hasta = request.GET.get('fecha_hasta', '').strip()
+
+    # Filtrar por categoría
+    if categoria_id:
+        eventos = eventos.filter(categoria_id=categoria_id)
+
+    # Filtrar por fecha desde
+    if fecha_desde:
+        f_desde = parse_date(fecha_desde)
+        if f_desde:
+            eventos = eventos.filter(fecha_inicio__date__gte=f_desde)
+
+    # Filtrar por fecha hasta
+    if fecha_hasta:
+        f_hasta = parse_date(fecha_hasta)
+        if f_hasta:
+            eventos = eventos.filter(fecha_fin__date__lte=f_hasta)
+
+    categorias = Categoria.objects.all().order_by('nombre')
+
+    return render(request, 'core/evento_list.html', {
+        'eventos': eventos,
+        'categorias': categorias,
+        'categoria_seleccionada': categoria_id,
+        'fecha_desde': fecha_desde,
+        'fecha_hasta': fecha_hasta,
+    })
 
 @login_required
 def crear_evento(request):
@@ -167,6 +203,11 @@ def buscar_eventos(request):
         .order_by("fecha_inicio") 
     )
 
+    # Issue #52: Ocultar eventos cuya fecha de término ya pasó si no es staff/admin ni organizador
+    es_admin = request.user.is_staff or request.user.is_superuser
+    if not es_admin and not request.user.groups.filter(name="Organizador").exists():
+        eventos = eventos.filter(fecha_fin__gt=timezone.now())
+
     if form.is_valid():
         datos = form.cleaned_data
         if datos["nombre"]:
@@ -174,7 +215,6 @@ def buscar_eventos(request):
         if datos["categoria"]:
             eventos = eventos.filter(categoria=datos["categoria"])
         if datos["fecha"]:
-            # Eventos que ocurren ese día (incluye eventos de varios días)
             eventos = eventos.filter(
                 fecha_inicio__date__lte=datos["fecha"],
                 fecha_fin__date__gte=datos["fecha"],
