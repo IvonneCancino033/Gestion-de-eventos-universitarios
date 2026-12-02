@@ -9,7 +9,7 @@
         <p class="mb-0">Encuentra actividades por nombre, categoría, fecha o estado.</p>
     </div>
 
-    {# Filtros #}
+    <!-- Filtros -->
     <div class="card p-3 p-md-4 mb-4">
         <form method="GET" class="row g-3 align-items-end">
             <div class="col-12 col-lg-4">
@@ -40,9 +40,12 @@
         </form>
     </div>
 
-    {# Resultados #}
+    <!-- Resultados -->
     {% if eventos %}
-        <p class="small mb-3">{{ eventos|length }} evento{{ eventos|length|pluralize }} encontrado{{ eventos|length|pluralize }}</p>
+        {% with total=eventos.paginator.count %}
+            <p class="small mb-3">{{ total }} evento{{ total|pluralize }} encontrado{{ total|pluralize }}</p>
+        {% endwith %}
+
         <div class="row g-4">
             {% for evento in eventos %}
                 <div class="col-12 col-md-6 col-lg-4">
@@ -61,22 +64,64 @@
                         <div class="dato-evento mb-4">
                             <i class="bi bi-geo-alt"></i>
                             {{ evento.lugar.nombre }}
-
                         </div>
 
                         <div class="mt-auto">
                             <div class="d-flex justify-content-between small mb-1">
                                 <span>Cupos disponibles</span>
-                                <strong>{% if evento.cupos_disponibles > 0 %}{{ evento.cupos_disponibles }}{% else %}0{% endif %} de {{ evento.cupo_maximo }}</strong>
+                                <strong>
+                                    {% if evento.cupos_disponibles > 0 %}
+                                        {{ evento.cupos_disponibles }}
+                                    {% else %}
+                                        0
+                                    {% endif %} de {{ evento.cupo_maximo }}
+                                </strong>
                             </div>
                             <div class="progress" role="progressbar" aria-label="Cupos ocupados">
-                                <div class="progress-bar" style="width: {% widthratio evento.inscritos evento.cupo_maximo 100 %}%"></div>
+                                {% if evento.cupo_maximo > 0 %}
+                                    <div class="progress-bar" style="width: {% widthratio evento.inscritos evento.cupo_maximo 100 %}%"></div>
+                                {% else %}
+                                    <div class="progress-bar" style="width: 0%"></div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
                 </div>
             {% endfor %}
         </div>
+
+        <!-- Paginación -->
+        {% if eventos.has_other_pages %}
+            <nav class="mt-4 d-flex justify-content-center" aria-label="Paginación de eventos">
+                <ul class="pagination">
+                    {% if eventos.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ eventos.previous_page_number }}{% if request.GET.nombre %}&nombre={{ request.GET.nombre|urlencode }}{% endif %}{% if request.GET.categoria %}&categoria={{ request.GET.categoria|urlencode }}{% endif %}{% if request.GET.fecha %}&fecha={{ request.GET.fecha|urlencode }}{% endif %}{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Anterior</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                    {% endif %}
+
+                    {% for num in eventos.paginator.page_range %}
+                        {% if eventos.number == num %}
+                            <li class="page-item active"><span class="page-link bg-primary-custom border-0">{{ num }}</span></li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.nombre %}&nombre={{ request.GET.nombre|urlencode }}{% endif %}{% if request.GET.categoria %}&categoria={{ request.GET.categoria|urlencode }}{% endif %}{% if request.GET.fecha %}&fecha={{ request.GET.fecha|urlencode }}{% endif %}{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if eventos.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ eventos.next_page_number }}{% if request.GET.nombre %}&nombre={{ request.GET.nombre|urlencode }}{% endif %}{% if request.GET.categoria %}&categoria={{ request.GET.categoria|urlencode }}{% endif %}{% if request.GET.fecha %}&fecha={{ request.GET.fecha|urlencode }}{% endif %}{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Siguiente</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
     {% else %}
         <div class="card estado-vacio text-center py-5">
             <i class="bi bi-calendar-x mb-3"></i>

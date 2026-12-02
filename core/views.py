@@ -15,6 +15,7 @@ from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
 from django.utils.dateparse import parse_date
+from django.core.paginator import Paginator
 
 
 # --- VISTA PRINCIPAL ---
@@ -224,6 +225,11 @@ def buscar_eventos(request):
             )
         if datos["estado"]:
             eventos = eventos.filter(estado=datos["estado"])
+    
+    # Issue #63: Paginación de 6 eventos por página
+    paginator = Paginator(eventos, 6)
+    page_number = request.GET.get('page')
+    eventos = paginator.get_page(page_number)
 
     return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos})
 
