@@ -1,5 +1,6 @@
 
 #vistas de la pagina web
+from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
@@ -13,6 +14,8 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
+from django.utils.dateparse import parse_date
+from django.core.paginator import Paginator
 
 
 # --- VISTA PRINCIPAL ---
@@ -71,10 +74,47 @@ def editar_categoria(request, pk):
 # --- VISTAS DE EVENTOS ---
 @login_required
 def lista_eventos(request):
-    eventos = Evento.objects.all().order_by('-fecha_inicio')
-    return render(request, 'core/evento_list.html', {'eventos': eventos})
+    eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
+
+    # Issue Ocultar eventos finalizados si el usuario no es organizador ni admin
+    es_admin_o_staff = request.user.is_staff or request.user.is_superuser
+    # Si tampoco es organizador de ningún evento, filtramos los finalizados para participantes
+    if not es_admin_o_staff and not request.user.groups.filter(name="Organizador").exists():
+        eventos = eventos.filter(fecha_fin__gt=timezone.now())
+
+    # Obtener parámetros del filtro GET (#53)
+    categoria_id = request.GET.get('categoria', '').strip()
+    fecha_desde = request.GET.get('fecha_desde', '').strip()
+    fecha_hasta = request.GET.get('fecha_hasta', '').strip()
+
+    # Filtrar por categoría
+    if categoria_id:
+        eventos = eventos.filter(categoria_id=categoria_id)
+
+    # Filtrar por fecha desde
+    if fecha_desde:
+        f_desde = parse_date(fecha_desde)
+        if f_desde:
+            eventos = eventos.filter(fecha_inicio__date__gte=f_desde)
+
+    # Filtrar por fecha hasta
+    if fecha_hasta:
+        f_hasta = parse_date(fecha_hasta)
+        if f_hasta:
+            eventos = eventos.filter(fecha_fin__date__lte=f_hasta)
+
+    categorias = Categoria.objects.all().order_by('nombre')
+
+    return render(request, 'core/evento_list.html', {
+        'eventos': eventos,
+        'categorias': categorias,
+        'categoria_seleccionada': categoria_id,
+        'fecha_desde': fecha_desde,
+        'fecha_hasta': fecha_hasta,
+    })
 
 @login_required
+@grupo_requerido("Organizador", "Administrador")
 def crear_evento(request):
     if request.method == 'POST':
         form = EventoForm(request.POST)
@@ -167,6 +207,11 @@ def buscar_eventos(request):
         .order_by("fecha_inicio") 
     )
 
+    # Issue #52: Ocultar eventos cuya fecha de término ya pasó si no es staff/admin ni organizador
+    es_admin = request.user.is_staff or request.user.is_superuser
+    if not es_admin and not request.user.groups.filter(name="Organizador").exists():
+        eventos = eventos.filter(fecha_fin__gt=timezone.now())
+
     if form.is_valid():
         datos = form.cleaned_data
         if datos["nombre"]:
@@ -174,13 +219,17 @@ def buscar_eventos(request):
         if datos["categoria"]:
             eventos = eventos.filter(categoria=datos["categoria"])
         if datos["fecha"]:
-            # Eventos que ocurren ese día (incluye eventos de varios días)
             eventos = eventos.filter(
                 fecha_inicio__date__lte=datos["fecha"],
                 fecha_fin__date__gte=datos["fecha"],
             )
         if datos["estado"]:
             eventos = eventos.filter(estado=datos["estado"])
+    
+    # Issue #63: Paginación de 6 eventos por página
+    paginator = Paginator(eventos, 6)
+    page_number = request.GET.get('page')
+    eventos = paginator.get_page(page_number)
 
     return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos})
 
@@ -192,27 +241,29 @@ def inscribirse_en_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
 
     if request.method == 'POST':
-        ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
-        disponibles = evento.cupo_maximo - ocupados
+        with transaction.atomic(): #es lo mismo de with lock cuando ocupamos hebras en algoritmos
+            evento = Evento.objects.select_for_update().get(pk=pk) #bloquea el evento mientras un usuario se inscribe para evitar condicion de carrera
+            ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
+            disponibles = evento.cupo_maximo - ocupados
 
-    #para poder inscribirse el evento debe estar abierto a inscripciones
-        if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
-            messages.error (request, "Este evento ya no acepta más inscripciones.")
-    #no se puede inscribir en un evento terminado
-        elif evento.fecha_fin <= timezone.now():
-            messages.error (request, "Este evento ha finalizado.") 
-    #no puede tener dos inscripciones activas en el mismo evento 
+        #para poder inscribirse el evento debe estar abierto a inscripciones
+            if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
+                messages.error (request, "Este evento ya no acepta más inscripciones.")
+        #no se puede inscribir en un evento terminado
+            elif evento.fecha_fin <= timezone.now():
+                messages.error (request, "Este evento ha finalizado.") 
+        #no puede tener dos inscripciones activas en el mismo evento 
 
-        elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
-            messages.error (request, "Ya estás inscrito en este evento.")
+            elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
+                messages.error (request, "Ya estás inscrito en este evento.")
 
-    #para poder inscribirse debe haber al menos un cupo
-        elif disponibles <= 0:
-            messages.error(request, "No hay cupos disponibles para este evento.")
+        #para poder inscribirse debe haber al menos un cupo
+            elif disponibles <= 0:
+                messages.error(request, "No hay cupos disponibles para este evento.")
 
-        else:
-            Inscripcion.objects.create(usuario=request.user, evento=evento)
-            messages.success(request, f"Te inscribiste en {evento.nombre}.")
+            else:
+                Inscripcion.objects.create(usuario=request.user, evento=evento)
+                messages.success(request, f"Te inscribiste en {evento.nombre}.")
 
     return redirect ('lista_eventos')
 
@@ -313,3 +364,24 @@ def mis_inscripciones(request):
         .order_by('-fecha_inscripcion')
     )
     return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones})
+
+# HU-20: cancelar inscripción
+@login_required
+@grupo_requerido ("Participante")
+def cancelar_inscripcion(request, pk):
+    inscripcion = get_object_or_404(Inscripcion, pk=pk, usuario=request.user)
+
+    if request.method == 'POST':
+        if inscripcion.estado != 'ACTIVA':
+            messages.error(request, "Esta inscripción ya estaba cancelada.")
+
+        elif inscripcion.evento.fecha_fin <= timezone.now():
+            messages.error(request, "No puedes cancelar tu inscripción de este evento ya que terminó.")
+        else: 
+            #no se borra, solo cambia de estado y el cupo queda libre
+            inscripcion.estado = 'CANCELADA'
+            inscripcion.save(update_fields=['estado'])
+            messages.success(request,f"Cancelaste tu inscripción en {inscripcion.evento.nombre}.")
+
+    return redirect('mis_inscripciones')
+
