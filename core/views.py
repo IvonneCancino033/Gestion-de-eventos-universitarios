@@ -122,7 +122,7 @@ def crear_evento(request):
             evento = form.save(commit=False)
             evento.organizador = request.user # asigna el usuario en sesion
             evento.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm()
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Organizar Nuevo Evento'})
@@ -138,7 +138,7 @@ def editar_evento(request, pk):
         form = EventoForm(request.POST, instance=evento)
         if form.is_valid():
             form.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm(instance=evento)
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Modificar Evento'})
@@ -153,7 +153,7 @@ def cancelar_evento(request, pk):
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
-    return redirect('lista_eventos')
+    return redirect('buscar_eventos')
 
 @login_required
 def eliminar_evento(request, pk):
@@ -164,7 +164,7 @@ def eliminar_evento(request, pk):
         
     if request.method == 'POST':
         evento.delete()
-    return redirect('lista_eventos')
+    return redirect('buscar_eventos')
 
 @login_required
 def reagendar_evento(request, pk):
@@ -180,7 +180,7 @@ def reagendar_evento(request, pk):
             evento_editado = form.save(commit=False)
             evento_editado.estado = 'REAGENDADO'
             evento_editado.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm(instance=evento)
         
@@ -265,7 +265,7 @@ def inscribirse_en_evento(request, pk):
                 Inscripcion.objects.create(usuario=request.user, evento=evento)
                 messages.success(request, f"Te inscribiste en {evento.nombre}.")
 
-    return redirect ('lista_eventos')
+    return redirect ('buscar_eventos')
 
 # HU-14: consultar inscripciones de un evento
 
