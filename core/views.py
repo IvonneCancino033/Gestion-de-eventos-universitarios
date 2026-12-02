@@ -313,3 +313,24 @@ def mis_inscripciones(request):
         .order_by('-fecha_inscripcion')
     )
     return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones})
+
+# HU-20: cancelar inscripción
+@login_required
+@grupo_requerido ("Participante")
+def cancelar_inscripcion(request, pk):
+    inscripcion = get_object_or_404(Inscripcion, pk=pk, usuario=request.user)
+
+    if request.method == 'POST':
+        if inscripcion.estado != 'ACTIVA':
+            messages.error(request, "Esta inscripción ya estaba cancelada.")
+
+        elif inscripcion.evento.fecha_fin <= timezone.now():
+            messages.error(request, "No puedes cancelar tu inscripción de este evento ya que terminó.")
+        else: 
+            #no se borra, solo cambia de estado y el cupo queda libre
+            inscripcion.estado = 'CANCELADA'
+            inscripcion.save(update_fields=['estado'])
+            messages.success(request,f"Cancelaste tu inscripción en {inscripcion.evento.nombre}.")
+
+    return redirect('mis_inscripciones')
+
