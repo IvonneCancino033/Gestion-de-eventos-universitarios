@@ -22,20 +22,77 @@
                     </div>
                     {% endif %}
 
-                    <div class="row">
-                        {% for field in form %}
+                   <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
+                            <label class="form-label fw-bold small">{{ form.nombre.label }}</label>
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
                                 <div class="text-danger small mt-1">
-                                    {{ field.errors|striptags }}
+                                    {{ form.nombre.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
-                        {% endfor %}
-                    </div>
 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.categoria.label }}</label>
+                            {{ form.categoria }}
+                            {% if form.categoria.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.categoria.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold small">{{ form.descripcion.label }}</label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.descripcion.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.fecha_inicio.label }}</label>
+                            {{ form.fecha_inicio }}
+                            {% if form.fecha_inicio.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.fecha_inicio.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.fecha_fin.label }}</label>
+                            {{ form.fecha_fin }}
+                            {% if form.fecha_fin.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.fecha_fin.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.lugar.label }}</label>
+                            {{ form.lugar }}
+                            {% if form.lugar.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.lugar.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">{{ form.cupo_maximo.label }}</label>
+                            {{ form.cupo_maximo }}
+                            {% if form.cupo_maximo.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.cupo_maximo.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
                     <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                         <a href="{% url 'lista_eventos' %}" class="btn btn-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-primary-custom">Guardar</button>
