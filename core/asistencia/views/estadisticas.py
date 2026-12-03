@@ -3,7 +3,10 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404
 
+
+
 from ...models import Inscripcion, Evento
+from usuarios.permisos import es_administrador
 
 
 @login_required
@@ -11,7 +14,7 @@ def estadisticas(request, evento_id):
 
     evento = get_object_or_404(Evento, id=evento_id)
 
-    if evento.organizador != request.user and not request.user.is_staff:
+    if evento.organizador != request.user and not es_administrador(request.user):        
         raise PermissionDenied
 
     # Obtener inscripciones activas
