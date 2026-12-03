@@ -10,18 +10,14 @@ def principal_staff(request):
     if es_administrador(request.user):
         eventos = Evento.objects.all()
 
-    else:
-        es_organizador = Evento.objects.filter(
-            organizador=request.user
-        ).exists()
-
-        if not es_organizador:
-            return redirect('inicio')
-
+    elif request.user.groups.filter(name='Organizador').exists():
         eventos = Evento.objects.filter(
             organizador=request.user
         )
 
+    else:
+        return redirect('inicio')
+    
     paginator = Paginator(eventos, 10)
 
     numero_pagina = request.GET.get('page')

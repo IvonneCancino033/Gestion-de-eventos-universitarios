@@ -38,6 +38,7 @@
           {% for grupo in user.groups.all %}
             {% if grupo.name == "Participante" %}
               <li class="nav-item"><a class="nav-link" href="{% url 'mis_inscripciones' %}">Mis inscripciones</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'principal_usuario' %}">Asistencia</a></li>
             {% endif %}
           {% endfor %}
 
