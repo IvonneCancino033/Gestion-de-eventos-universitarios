@@ -36,7 +36,7 @@ def mostrar(request, evento_id):
     contexto = {
         "evento": evento,
 #        
-        "inscripciones": inscripciones,
+        "inscripciones": page_obj,
         "page_obj": page_obj
 
         }
