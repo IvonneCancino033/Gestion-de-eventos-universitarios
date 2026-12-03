@@ -1,15 +1,15 @@
 
 #vistas de la pagina web
 from django.db import transaction
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseForbidden
 from .models.categoria import Categoria
 from .models.evento import Evento
 from .forms import EventoForm
 from django.db.models import Count, ExpressionWrapper, F, IntegerField, Q
 from .forms import BuscarEventoForm, LugarForm
-from usuarios.permisos import grupo_requerido
+from usuarios.permisos import grupo_requerido, es_administrador
 from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
@@ -22,7 +22,7 @@ from django.core.paginator import Paginator
 @login_required
 def inicio(request):
     # revisa si el usuario es administrador para mostrarle sus opciones
-    es_admin = request.user.is_superuser or request.user.groups.filter(name="Administrador").exists()
+    es_admin = es_administrador(request.user)
     return render(request, "core/index.html", {"es_admin": es_admin})
 
 
@@ -77,9 +77,10 @@ def lista_eventos(request):
     eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
 
     # Issue Ocultar eventos finalizados si el usuario no es organizador ni admin
-    es_admin_o_staff = request.user.is_staff or request.user.is_superuser
+    es_admin = es_administrador(request.user)
     # Si tampoco es organizador de ningún evento, filtramos los finalizados para participantes
-    if not es_admin_o_staff and not request.user.groups.filter(name="Organizador").exists():
+    if not es_admin and not request.user.groups.filter(name="Organizador").exists():
+
         eventos = eventos.filter(fecha_fin__gt=timezone.now())
 
     # Obtener parámetros del filtro GET (#53)
@@ -111,10 +112,11 @@ def lista_eventos(request):
         'categoria_seleccionada': categoria_id,
         'fecha_desde': fecha_desde,
         'fecha_hasta': fecha_hasta,
+        'es_admin': es_admin,
     })
 
 @login_required
-@grupo_requerido("Organizador", "Administrador")
+@permission_required("core.add_evento", raise_exception=True)  # solo quien puede crear eventos
 def crear_evento(request):
     if request.method == 'POST':
         form = EventoForm(request.POST)
@@ -122,7 +124,7 @@ def crear_evento(request):
             evento = form.save(commit=False)
             evento.organizador = request.user # asigna el usuario en sesion
             evento.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm()
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Organizar Nuevo Evento'})
@@ -131,14 +133,14 @@ def crear_evento(request):
 def editar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso: Solo el organizador o staff pueden modificar (HU-09)
-    if request.user != evento.organizador and not request.user.is_staff:
-        return HttpResponseForbidden("No tienes permiso para modificar este evento.")
+    if request.user != evento.organizador and not es_administrador(request.user):
+        raise PermissionDenied("No tienes permiso para modificar este evento.")
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
         if form.is_valid():
             form.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm(instance=evento)
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Modificar Evento'})
@@ -147,32 +149,32 @@ def editar_evento(request, pk):
 def cancelar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-10)
-    if request.user != evento.organizador and not request.user.is_staff:
-        return HttpResponseForbidden("No tienes permiso para cancelar este evento.")
+    if request.user != evento.organizador and not es_administrador(request.user):
+        raise PermissionDenied("No tienes permiso para cancelar este evento.")
         
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
-    return redirect('lista_eventos')
+    return redirect('buscar_eventos')
 
 @login_required
 def eliminar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-11)
-    if request.user != evento.organizador and not request.user.is_staff:
-        return HttpResponseForbidden("No tienes permiso para eliminar este evento.")
+    if request.user != evento.organizador and not es_administrador(request.user):
+        raise PermissionDenied("No tienes permiso para eliminar este evento.")
         
     if request.method == 'POST':
         evento.delete()
-    return redirect('lista_eventos')
+    return redirect('buscar_eventos')
 
 @login_required
 def reagendar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     
     # Control de acceso: Solo organizador o staff pueden reagendar
-    if request.user != evento.organizador and not request.user.is_staff:
-        return HttpResponseForbidden("No tienes permiso para reagendar este evento.")
+    if request.user != evento.organizador and not es_administrador(request.user):
+        raise PermissionDenied("No tienes permiso para reagendar este evento.")
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
@@ -180,7 +182,7 @@ def reagendar_evento(request, pk):
             evento_editado = form.save(commit=False)
             evento_editado.estado = 'REAGENDADO'
             evento_editado.save()
-            return redirect('lista_eventos')
+            return redirect('buscar_eventos')
     else:
         form = EventoForm(instance=evento)
         
@@ -208,7 +210,9 @@ def buscar_eventos(request):
     )
 
     # Issue #52: Ocultar eventos cuya fecha de término ya pasó si no es staff/admin ni organizador
-    es_admin = request.user.is_staff or request.user.is_superuser
+    es_admin = es_administrador(request.user)
+
+
     if not es_admin and not request.user.groups.filter(name="Organizador").exists():
         eventos = eventos.filter(fecha_fin__gt=timezone.now())
 
@@ -231,12 +235,12 @@ def buscar_eventos(request):
     page_number = request.GET.get('page')
     eventos = paginator.get_page(page_number)
 
-    return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos})
+    return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos, "es_admin": es_admin})
 
 #HU-13: inscribirse en un evento 
 
 @login_required
-@grupo_requerido("Participante")
+@permission_required("core.add_inscripcion", raise_exception=True)
 def inscribirse_en_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
 
@@ -265,7 +269,7 @@ def inscribirse_en_evento(request, pk):
                 Inscripcion.objects.create(usuario=request.user, evento=evento)
                 messages.success(request, f"Te inscribiste en {evento.nombre}.")
 
-    return redirect ('lista_eventos')
+    return redirect ('buscar_eventos')
 
 # HU-14: consultar inscripciones de un evento
 
@@ -367,7 +371,7 @@ def mis_inscripciones(request):
 
 # HU-20: cancelar inscripción
 @login_required
-@grupo_requerido ("Participante")
+@permission_required("core.change_inscripcion", raise_exception=True)
 def cancelar_inscripcion(request, pk):
     inscripcion = get_object_or_404(Inscripcion, pk=pk, usuario=request.user)
 

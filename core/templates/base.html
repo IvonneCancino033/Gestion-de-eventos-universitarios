@@ -33,7 +33,6 @@
         {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto ms-3">
           <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">Inicio</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'lista_eventos' %}">Eventos</a></li>
          
           <!-- solo participantes ven el enlace a sus inscripciones -->
           {% for grupo in user.groups.all %}
@@ -44,29 +43,25 @@
 
          
           <!-- organizadores y administradores ven el enlace a inscripciones -->
-          {% if user.is_superuser %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
-          {% else %}
-            {% for grupo in user.groups.all %}
-              {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
-              {% endif %}
-            {% endfor %}
-          {% endif %}
+          {% for grupo in user.groups.all %}
+            {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
+              {% ifchanged %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
+              {% endifchanged %}
+            {% endif %}
+          {% endfor %}
+
+
           <!-- solo administradores ven el enlace a usuarios, categorias y lugares -->
-          {% if user.is_superuser %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'usuarios:lista' %}">Usuarios</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'lista_categorias' %}">Categorías</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'lista_lugares' %}">Lugares</a></li>
-          {% else %}
-            {% for grupo in user.groups.all %}
-              {% if grupo.name == "Administrador" %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'usuarios:lista' %}">Usuarios</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'lista_categorias' %}">Categorías</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'lista_lugares' %}">Lugares</a></li>
-              {% endif %}
-            {% endfor %}
-          {% endif %}
+          {% for grupo in user.groups.all %}
+            {% if grupo.name == "Administrador" %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'usuarios:lista' %}">Usuarios</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'lista_categorias' %}">Categorías</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'lista_lugares' %}">Lugares</a></li>
+            {% endif %}
+          {% endfor %}
+
+
         </ul>
 
         <div class="d-flex align-items-center gap-3 ms-auto">

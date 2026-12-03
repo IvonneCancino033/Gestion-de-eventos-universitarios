@@ -27,26 +27,35 @@ class EventoForm(forms.ModelForm):
             'categoria': forms.Select(attrs={'class': 'form-select', 'required': True}),
         }
 
-    
     def clean_cupo_maximo(self):
         cupo = self.cleaned_data.get('cupo_maximo')
         if cupo is None or cupo <= 0:
             raise ValidationError("El cupo máximo debe ser un número entero mayor a 0.")
+
+        # al editar, el cupo no puede quedar menor que los inscritos activos
+        if self.instance.pk:
+            inscritos = self.instance.inscripciones.filter(estado='ACTIVA').count()
+            if cupo < inscritos:
+                raise ValidationError(
+                    f"Ya hay {inscritos} inscritos activos, el cupo no puede ser menor a {inscritos}."
+                )
         return cupo
 
+    
     def clean(self):
         cleaned_data = super().clean()
         fecha_inicio = cleaned_data.get('fecha_inicio')
         fecha_fin = cleaned_data.get('fecha_fin')
         lugar = cleaned_data.get('lugar')
-        current_year = timezone.now().year
 
         if fecha_inicio and fecha_fin:
-            # Validar que no se programen eventos en años pasados
-            if fecha_inicio.year < current_year:
+            # no se pueden crear eventos en fechas u horas que ya pasaron
+            # (al editar solo se revisa si se cambio la fecha de inicio)
+            if (not self.instance.pk or 'fecha_inicio' in self.changed_data) and fecha_inicio < timezone.now():
                 raise ValidationError({
-                    'fecha_inicio': "No se pueden programar eventos en años que ya pasaron."
+                    'fecha_inicio': "La fecha y hora de inicio no puede estar en el pasado."
                 })
+
             # Validar que la fecha de fin sea posterior a la de inicio
             if fecha_inicio >= fecha_fin:
                 raise ValidationError({
@@ -81,9 +90,24 @@ class EventoForm(forms.ModelForm):
             Q(estado=True) | Q(pk=self.instance.lugar_id)
         )
         self.fields['lugar'].empty_label = 'Selecciona un lugar'
+
+        # solo categorias activas (y la actual, si se edita un evento cuya categoria se desactivo)
+        self.fields['categoria'].queryset = Categoria.objects.filter(
+            Q(estado=True) | Q(pk=self.instance.categoria_id)
+        )
+        self.fields['categoria'].empty_label = 'Selecciona una categoría' 
+    
         for nombre_campo, campo in self.fields.items():
             campo.required = True
-
+ 
+    def is_valid(self):
+        valido = super().is_valid()
+        # marca en rojo el borde de los campos que tienen error
+        for campo in self.errors:
+            if campo in self.fields:
+                self.fields[campo].widget.attrs['class'] += ' is-invalid'
+        return valido   
+    
 from .models import Categoria, Evento, Lugar
 
 

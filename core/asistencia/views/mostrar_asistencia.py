@@ -1,8 +1,10 @@
+
 from django.shortcuts import render, get_object_or_404
 from ...models import Evento, Inscripcion
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from usuarios.permisos import es_administrador
 
 
 @login_required
@@ -14,7 +16,9 @@ def mostrar(request, evento_id):
         )
 
 
-    if evento.organizador != request.user and not request.user.is_staff:
+     
+    
+    if evento.organizador != request.user and not es_administrador(request.user):
         raise PermissionDenied
 
 

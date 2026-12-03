@@ -12,7 +12,9 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold text-dark mb-0">Eventos Universitarios</h2>
+    {% if perms.core.add_evento %}
     <a href="{% url 'crear_evento' %}" class="btn btn-primary-custom">Organizar Evento</a>
+    {% endif %}
 </div>
 
 <!-- BARRA DE FILTROS POR CATEGORÍA Y FECHA (#53) -->
@@ -72,7 +74,8 @@
                     </div>
                     
                     <!-- Control de visibilidad con flex-wrap para que no se salgan -->
-                    {% if user == evento.organizador or user.is_staff %}
+                    {% if user == evento.organizador or es_admin %}
+
                     <div class="d-flex flex-wrap gap-1 justify-content-end">
                         <!-- Modificar -->
                         <a href="{% url 'editar_evento' evento.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
