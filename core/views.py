@@ -115,7 +115,7 @@ def lista_eventos(request):
         'es_admin': es_admin,
     })
 
-
+@login_required
 @permission_required("core.add_evento", raise_exception=True)  # solo quien puede crear eventos
 def crear_evento(request):
     if request.method == 'POST':
