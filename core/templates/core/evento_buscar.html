@@ -4,10 +4,22 @@
 
 {% block content %}
 <div class="container py-5">
-    <div class="mb-4">
-        <h1 class="h3 mb-1">Buscar eventos</h1>
-        <p class="mb-0">Encuentra actividades por nombre, categoría, fecha o estado.</p>
+    <!-- mensajes de exito o error -->
+    {% for mensaje in messages %}
+        <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+            {{ mensaje }}
+        </div>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Buscar eventos</h1>
+            <p class="mb-0">Encuentra actividades por nombre, categoría, fecha o estado.</p>
+        </div>
+        <a href="{% url 'crear_evento' %}" class="btn btn-primary-custom">Organizar Evento</a>
     </div>
+
+
 
     <!-- Filtros -->
     <div class="card p-3 p-md-4 mb-4">
@@ -84,6 +96,33 @@
                                     <div class="progress-bar" style="width: 0%"></div>
                                 {% endif %}
                             </div>
+                            
+                            <!-- Botones del organizador o staff -->
+                            {% if user == evento.organizador or user.is_staff %}
+                            <div class="d-flex flex-wrap gap-1 justify-content-end mt-3">
+                                <a href="{% url 'editar_evento' evento.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
+                                <a href="{% url 'reagendar_evento' evento.pk %}" class="btn btn-outline-info btn-sm">Reagendar</a>
+                                <form method="post" action="{% url 'cancelar_evento' evento.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-warning btn-sm" onclick="return confirm('¿Cancelar evento?');">Cancelar</button>
+                                </form>
+                                <form method="post" action="{% url 'eliminar_evento' evento.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar permanentemente este evento?');">Eliminar</button>
+                                </form>
+                            </div>
+                            {% endif %}
+
+                            <!-- Botón para inscribirse (solo participantes) -->
+                            {% for grupo in user.groups.all %}
+                                {% if grupo.name == "Participante" %}
+                                <form method="post" action="{% url 'inscribirse_en_evento' evento.pk %}" class="d-flex justify-content-end mt-3">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-primary-custom">Inscribirme</button>
+                                </form>
+                                {% endif %}
+                            {% endfor %}
+
                         </div>
                     </div>
                 </div>
