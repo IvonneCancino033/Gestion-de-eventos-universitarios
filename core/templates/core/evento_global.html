@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Vista global de eventos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Vista global de eventos</h2>
+        <p class="text-muted mb-0">Todos los eventos del sistema, de todos los organizadores y en cualquier estado.</p>
+    </div>
+    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Volver</a>
+</div>
+
+<p class="small mb-3">{{ eventos|length }} evento{{ eventos|length|pluralize }} en total</p>
+
+<!-- HU-24: todos los eventos, incluidos cancelados y finalizados -->
+<div class="card card-custom shadow-sm overflow-hidden">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3 py-3">Evento</th>
+                        <th class="py-3">Organizador</th>
+                        <th class="py-3">Estado</th>
+                        <th class="py-3">Fecha</th>
+                        <th class="pe-3 py-3">Cupos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                    <tr>
+                        <td class="ps-3">
+                            <strong>{{ evento.nombre }}</strong><br>
+                            <small class="text-muted">{{ evento.categoria.nombre }} · {{ evento.lugar.nombre }}</small>
+                        </td>
+                        <td>{{ evento.organizador.get_full_name|default:evento.organizador.username }}</td>
+                        <td>
+                            <span class="badge badge-estado estado-{{ evento.estado }}">{{ evento.get_estado_display }}</span>
+                            {% if evento.fecha_fin < ahora %}
+                                <span class="badge badge-estado estado-CERRADO">Finalizado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ evento.fecha_inicio|date:"d/m/Y H:i" }}<br>
+                            <small class="text-muted">hasta {{ evento.fecha_fin|date:"d/m/Y H:i" }}</small>
+                        </td>
+                        <td class="pe-3">{{ evento.inscritos }} / {{ evento.cupo_maximo }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No hay eventos registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

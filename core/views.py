@@ -390,3 +390,19 @@ def cancelar_inscripcion(request, pk):
 
     return redirect('mis_inscripciones')
 
+#HU-24: vista global de eventos para el administrador
+@login_required
+@grupo_requerido("Administrador")
+def vista_global_eventos(request):
+    # todos los eventos, de todos los organizadores y en cualquier estado
+    eventos = (
+        Evento.objects.select_related("organizador", "categoria", "lugar")
+        .annotate(
+            inscritos=Count("inscripciones", filter=Q(inscripciones__estado="ACTIVA"))
+        )
+        .order_by("-fecha_inicio")
+    )
+    return render(request, "core/evento_global.html", {
+        "eventos": eventos,
+        "ahora": timezone.now(),
+    })
