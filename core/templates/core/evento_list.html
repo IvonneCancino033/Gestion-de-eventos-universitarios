@@ -72,7 +72,8 @@
                     </div>
                     
                     <!-- Control de visibilidad con flex-wrap para que no se salgan -->
-                    {% if user == evento.organizador or user.is_staff %}
+                    {% if user == evento.organizador or es_admin %}
+
                     <div class="d-flex flex-wrap gap-1 justify-content-end">
                         <!-- Modificar -->
                         <a href="{% url 'editar_evento' evento.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
