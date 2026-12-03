@@ -3,6 +3,7 @@ from django.shortcuts import render, get_object_or_404
 from ...models import Evento, Inscripcion
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from usuarios.permisos import es_administrador
 
 
@@ -21,15 +22,24 @@ def mostrar(request, evento_id):
         raise PermissionDenied
 
 
+
     inscripciones = Inscripcion.objects.filter(
         evento=evento
     ).select_related('asistencia')
 
+    paginator = Paginator(inscripciones, 30)
+    
+    numero_pagina = request.GET.get('page')
+
+    page_obj = paginator.get_page(numero_pagina)
+
     contexto = {
         "evento": evento,
 #        
-        "inscripciones": inscripciones   }
+        "inscripciones": page_obj,
+        "page_obj": page_obj
 
+        }
     return render(
         request,
         "asistencia/mostrar_asistencia.html",

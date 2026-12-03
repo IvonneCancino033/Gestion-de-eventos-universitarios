@@ -47,19 +47,21 @@
                 <th scope="col" class="col-2 " >Estado actual</th>
             </tr>
         </thead>
+        {% for inscripcion in inscripciones %}
         <tbody>
-            {% for inscripcion in inscripciones %}
             <th scope="row">{{ inscripcion.evento.nombre }}</th>
             <td> {{ inscripcion.evento.fecha_inicio }} </td>
-            <td> {{ inscripcion.evento.fecha_fin }} </td>z
+            <td> {{ inscripcion.evento.fecha_fin }} </td>
             <td> {{ inscripcion.asistencia }} </td>
 
             {% empty %}
 
             <p>No hay asistencias registradas</p>
-            {% endfor %}
         </tbody>
+        {% endfor %}
     </table>
+
+    {% include "paginacion.html" %}
 </div>
 {% endblock %}
                         

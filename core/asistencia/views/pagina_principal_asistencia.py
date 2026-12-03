@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from ...models import Evento, Inscripcion
 from django.shortcuts import render, redirect
+from django.core.paginator import Paginator
 from usuarios.permisos import es_administrador
 
 
@@ -20,13 +21,22 @@ def principal_staff(request):
         eventos = Evento.objects.filter(
             organizador=request.user
         )
+
+    paginator = Paginator(eventos, 10)
+
+    numero_pagina = request.GET.get('page')
+
+    page_obj = paginator.get_page(numero_pagina)
+
     contexto = {
-        "eventos": eventos
+        "eventos": page_obj,
+        "page_obj": page_obj
+    
     }
 
     return render(
         request,
-        "asistencia/pagina_principal_asistencia.html",
+        "asistencia/pagina_principal_asistencia.html",        
         contexto
     )
 
@@ -38,10 +48,16 @@ def principal_usuario(request):
     ).select_related('evento', 'asistencia')
 
 
+    paginator = Paginator(inscripciones, 10)
+
+    numero_pagina = request.GET.get('page')
+
+    page_obj = paginator.get_page(numero_pagina)
 
     contexto = {
-        "inscripciones": inscripciones,
-        "usuario": usuario
+        "inscripciones": page_obj,
+        "usuario": usuario,
+        "page_obj": page_obj
     }
    
     return render(
