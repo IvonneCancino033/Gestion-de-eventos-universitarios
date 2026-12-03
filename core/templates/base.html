@@ -45,9 +45,12 @@
           <!-- organizadores y administradores ven el enlace a inscripciones -->
           {% for grupo in user.groups.all %}
             {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
+              {% ifchanged %}
               <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
+              {% endifchanged %}
             {% endif %}
           {% endfor %}
+
 
           <!-- solo administradores ven el enlace a usuarios, categorias y lugares -->
           {% for grupo in user.groups.all %}
