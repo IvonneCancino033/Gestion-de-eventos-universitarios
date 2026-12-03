@@ -1,9 +1,9 @@
 
 #vistas de la pagina web
 from django.db import transaction
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseForbidden
 from .models.categoria import Categoria
 from .models.evento import Evento
 from .forms import EventoForm
@@ -116,8 +116,7 @@ def lista_eventos(request):
     })
 
 
-@login_required
-@grupo_requerido("Organizador", "Administrador")
+@permission_required("core.add_evento", raise_exception=True)  # solo quien puede crear eventos
 def crear_evento(request):
     if request.method == 'POST':
         form = EventoForm(request.POST)
@@ -135,7 +134,7 @@ def editar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso: Solo el organizador o staff pueden modificar (HU-09)
     if request.user != evento.organizador and not es_administrador(request.user):
-        return HttpResponseForbidden("No tienes permiso para modificar este evento.")
+        raise PermissionDenied("No tienes permiso para modificar este evento.")
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
@@ -151,7 +150,7 @@ def cancelar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-10)
     if request.user != evento.organizador and not es_administrador(request.user):
-        return HttpResponseForbidden("No tienes permiso para cancelar este evento.")
+        raise PermissionDenied("No tienes permiso para cancelar este evento.")
         
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
@@ -163,7 +162,7 @@ def eliminar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-11)
     if request.user != evento.organizador and not es_administrador(request.user):
-        return HttpResponseForbidden("No tienes permiso para eliminar este evento.")
+        raise PermissionDenied("No tienes permiso para eliminar este evento.")
         
     if request.method == 'POST':
         evento.delete()
@@ -175,7 +174,7 @@ def reagendar_evento(request, pk):
     
     # Control de acceso: Solo organizador o staff pueden reagendar
     if request.user != evento.organizador and not es_administrador(request.user):
-        return HttpResponseForbidden("No tienes permiso para reagendar este evento.")
+        raise PermissionDenied("No tienes permiso para reagendar este evento.")
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
@@ -241,7 +240,7 @@ def buscar_eventos(request):
 #HU-13: inscribirse en un evento 
 
 @login_required
-@grupo_requerido("Participante")
+@permission_required("core.add_inscripcion", raise_exception=True)
 def inscribirse_en_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
 
@@ -372,7 +371,7 @@ def mis_inscripciones(request):
 
 # HU-20: cancelar inscripción
 @login_required
-@grupo_requerido ("Participante")
+@permission_required("core.change_inscripcion", raise_exception=True)
 def cancelar_inscripcion(request, pk):
     inscripcion = get_object_or_404(Inscripcion, pk=pk, usuario=request.user)
 
