@@ -16,7 +16,9 @@
             <h1 class="h3 mb-1">Buscar eventos</h1>
             <p class="mb-0">Encuentra actividades por nombre, categoría, fecha o estado.</p>
         </div>
+        {% if perms.core.add_evento %}
         <a href="{% url 'crear_evento' %}" class="btn btn-primary-custom">Organizar Evento</a>
+        {% endif %}
     </div>
 
 

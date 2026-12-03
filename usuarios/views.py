@@ -1,21 +1,19 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import Group, User
 from django.shortcuts import get_object_or_404, redirect, render
-
 from .forms import AsignarRolesForm, RegistroForm, UsuarioCrearForm, UsuarioEditarForm
-from .permisos import grupo_requerido
 
 
 @login_required
-@grupo_requerido("Administrador")  # solo administradores
+@permission_required("auth.view_user", raise_exception=True)  # solo quien puede ver usuarios
 def lista_usuarios(request):
     usuarios = User.objects.order_by("username")
     return render(request, "usuarios/usuario_list.html", {"usuarios": usuarios})
 
 
 @login_required
-@grupo_requerido("Administrador")
+@permission_required("auth.add_user", raise_exception=True)
 def crear_usuario(request):
     if request.method == "POST":
         formulario = UsuarioCrearForm(request.POST)
@@ -30,7 +28,7 @@ def crear_usuario(request):
 
 
 @login_required
-@grupo_requerido("Administrador")
+@permission_required("auth.change_user", raise_exception=True)
 def editar_usuario(request, pk):
     usuario = get_object_or_404(User, pk=pk)
     if request.method == "POST":
@@ -47,7 +45,7 @@ def editar_usuario(request, pk):
 
 
 @login_required
-@grupo_requerido("Administrador")
+@permission_required("auth.change_user", raise_exception=True)
 def cambiar_estado_usuario(request, pk):
     # activa o desactiva, no se borra para no perder sus datos
     usuario = get_object_or_404(User, pk=pk)
@@ -82,7 +80,7 @@ def registro(request):
 
 # cambiar los roles de un usuario
 @login_required
-@grupo_requerido("Administrador")
+@permission_required("auth.change_user", raise_exception=True)
 def asignar_roles(request, pk):
     usuario = get_object_or_404(User, pk=pk)
     if request.method == "POST":
