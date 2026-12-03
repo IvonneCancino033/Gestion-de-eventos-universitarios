@@ -3,12 +3,17 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import Group, User
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import AsignarRolesForm, RegistroForm, UsuarioCrearForm, UsuarioEditarForm
+from django.core.paginator import Paginator
 
 
 @login_required
 @permission_required("auth.view_user", raise_exception=True)  # solo quien puede ver usuarios
 def lista_usuarios(request):
     usuarios = User.objects.order_by("username")
+    # se muestran 10 usuarios por página
+    paginator = Paginator(usuarios, 10)
+    usuarios = paginator.get_page(request.GET.get("page"))
+
     return render(request, "usuarios/usuario_list.html", {"usuarios": usuarios})
 
 
@@ -86,7 +91,13 @@ def asignar_roles(request, pk):
     if request.method == "POST":
         formulario = AsignarRolesForm(request.POST)
         if formulario.is_valid():
-            usuario.groups.set(formulario.cleaned_data["roles"])
+            roles = formulario.cleaned_data["roles"]
+            # un administrador no puede quitarse su propio rol, para no quedar sin acceso
+            es_admin = usuario.groups.filter(name="Administrador").exists()
+            if usuario == request.user and es_admin and not roles.filter(name="Administrador").exists():
+                messages.error(request, "No puedes quitarte tu propio rol de Administrador.")
+                return redirect("usuarios:lista")
+            usuario.groups.set(roles)
             messages.success(request, f"Roles de {usuario.username} actualizados.")
             return redirect("usuarios:lista")
     else:
