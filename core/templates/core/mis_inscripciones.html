@@ -3,6 +3,14 @@
 {% block title %}Mis inscripciones{% endblock %}
 
 {% block content %}
+
+<!-- mensajes de exito o error -->
+{% for mensaje in messages %}
+    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+        {{ mensaje }}
+    </div>
+{% endfor %}
+
 <div class="container py-5">
     <div class="mb-4">
         <h1 class="h3 mb-1">Mis inscripciones</h1>
@@ -21,6 +29,7 @@
                             <th>Lugar</th>
                             <th>Estado del evento</th>
                             <th>Mi inscripción</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -39,6 +48,17 @@
                                         {{ inscripcion.get_estado_display }}
                                     </span>
                                 </td>
+                                <td>
+                                    {% if inscripcion.estado == 'ACTIVA' %}
+                                        <form method="post" action="{% url 'cancelar_inscripcion' inscripcion.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('¿Quieres cancelar tu inscripción a este evento?');">
+                                                Cancelar inscripción
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -51,7 +71,8 @@
             <i class="bi bi-calendar-x mb-3"></i>
             <h2 class="h5">Aún no tienes inscripciones.</h2>
             <p class="mb-0">Cuando te inscribas en un evento, aparecerá aquí.</p>
-            <a href="{% url 'lista_eventos' %}" class="btn btn-primary-custom mt-3 mx-auto">Ver eventos</a>
+            <a href="{% url 'buscar_eventos' %}" class="btn btn-primary-custom mt-3 mx-auto">Ver eventos</a>
+
         </div>
     {% endif %}
 </div>

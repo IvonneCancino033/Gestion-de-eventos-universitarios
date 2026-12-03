@@ -18,14 +18,21 @@ class EventoForm(forms.ModelForm):
         ]
         
         widgets = {
-            'fecha_inicio': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
-            'fecha_fin': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'lugar': forms.Select(attrs={'class': 'form-select'}),
-            'cupo_maximo': forms.NumberInput(attrs={'class': 'form-control'}),
-            'categoria': forms.Select(attrs={'class': 'form-select'}),
+            'fecha_inicio': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True}),
+            'fecha_fin': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'required': True}),
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'required': True}),
+            'lugar': forms.Select(attrs={'class': 'form-select', 'required': True}),
+            'cupo_maximo': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'step': 1, 'required': True}),
+            'categoria': forms.Select(attrs={'class': 'form-select', 'required': True}),
         }
+
+    
+    def clean_cupo_maximo(self):
+        cupo = self.cleaned_data.get('cupo_maximo')
+        if cupo is None or cupo <= 0:
+            raise ValidationError("El cupo máximo debe ser un número entero mayor a 0.")
+        return cupo
 
     def clean(self):
         cleaned_data = super().clean()
@@ -74,7 +81,8 @@ class EventoForm(forms.ModelForm):
             Q(estado=True) | Q(pk=self.instance.lugar_id)
         )
         self.fields['lugar'].empty_label = 'Selecciona un lugar'
-
+        for nombre_campo, campo in self.fields.items():
+            campo.required = True
 
 from .models import Categoria, Evento, Lugar
 

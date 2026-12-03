@@ -1,11 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from ...models import Evento, Inscripcion
 from django.shortcuts import render, redirect
+from usuarios.permisos import es_administrador
 
 
 @login_required
 def principal_staff(request):
-    if request.user.is_staff:
+    if es_administrador(request.user):
         eventos = Evento.objects.all()
 
     else:

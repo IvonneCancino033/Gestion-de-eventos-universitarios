@@ -2,6 +2,8 @@ from django.shortcuts import render
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from ...models import Inscripcion
+from usuarios.permisos import es_administrador
+
 
 @login_required
 def buscar_participante(request):
@@ -12,7 +14,7 @@ def buscar_participante(request):
 
     #busca por nombres
     if busqueda:
-        if request.user.is_staff:
+        if es_administrador(request.user):
             inscripciones = Inscripcion.objects.filter(
             Q(usuario__username__icontains=busqueda)    
         ).select_related('usuario','evento')
