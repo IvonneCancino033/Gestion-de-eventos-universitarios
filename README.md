@@ -65,6 +65,7 @@ python manage.py runserver
 **El sistema tiene tres roles: Participante, Organizador y Administrador. El comando `crear_roles` los crea y les asigna sus permisos de Django.**
 
 | Rol | Puede |
+|---|---|
 | **Participante** | Ver eventos, inscribirse y cancelar sus inscripciones |
 | **Organizador** | Crear, editar, cancelar y eliminar sus eventos, ver inscritos y registrar asistencia |
 | **Administrador** | Todo lo anterior, más gestionar usuarios, roles, categorías y lugares |
