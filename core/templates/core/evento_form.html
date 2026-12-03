@@ -12,7 +12,8 @@
             <div class="card-body p-4">
                 <form method="post">
                     {% csrf_token %}
-                    
+                    <p class="text-muted small mb-3">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
+
                     {% if form.non_field_errors %}
                     <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -24,77 +25,71 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.nombre.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.nombre.label }} <span class="text-danger">*</span></label>
                             {{ form.nombre }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.nombre.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.nombre.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.categoria.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.categoria.label }} <span class="text-danger">*</span></label>
                             {{ form.categoria }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.categoria.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.categoria.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-12 mb-3">
-                            <label class="form-label fw-bold small">{{ form.descripcion.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.descripcion.label }} <span class="text-danger">*</span></label>
                             {{ form.descripcion }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.descripcion.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.descripcion.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.fecha_inicio.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.fecha_inicio.label }} <span class="text-danger">*</span></label>
                             {{ form.fecha_inicio }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.fecha_inicio.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.fecha_inicio.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.fecha_fin.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.fecha_fin.label }} <span class="text-danger">*</span></label>
                             {{ form.fecha_fin }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.fecha_fin.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.fecha_fin.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.lugar.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.lugar.label }} <span class="text-danger">*</span></label>
                             {{ form.lugar }}
-                            <div class="form-text text-danger small">Campo obligatorio</div>
                             {% if form.lugar.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.lugar.errors|striptags }}
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold small">{{ form.cupo_maximo.label }}</label>
+                            <label class="form-label fw-bold small">{{ form.cupo_maximo.label }} <span class="text-danger">*</span></label>
                             {{ form.cupo_maximo }}
-                            <div class="form-text text-danger small">Campo obligatorio · El cupo debe ser mayor que cero.</div>
+                            <div class="form-text">Número entero mayor que cero.</div>
                             {% if form.cupo_maximo.errors %}
-                                <div class="text-danger small mt-1">
+                                <div class="invalid-feedback d-block">
                                     {{ form.cupo_maximo.errors|striptags }}
                                 </div>
                             {% endif %}
