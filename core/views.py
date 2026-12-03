@@ -236,7 +236,7 @@ def buscar_eventos(request):
     page_number = request.GET.get('page')
     eventos = paginator.get_page(page_number)
 
-    return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos})
+    return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos, "es_admin": es_admin})
 
 #HU-13: inscribirse en un evento 
 
