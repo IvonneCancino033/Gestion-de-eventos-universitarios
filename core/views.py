@@ -364,9 +364,12 @@ def mis_inscripciones(request):
     inscripciones = (
         Inscripcion.objects
         .filter(usuario=request.user)
-        .select_related('evento', 'evento__lugar')
+        .select_related('evento', 'evento__lugar', 'asistencia')
         .order_by('-fecha_inscripcion')
     )
+
+
+
     return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones})
 
 # HU-20: cancelar inscripción

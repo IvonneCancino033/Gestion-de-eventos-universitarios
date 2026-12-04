@@ -29,6 +29,7 @@
                             <th>Lugar</th>
                             <th>Estado del evento</th>
                             <th>Mi inscripción</th>
+                            <th>Asistencia</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -47,6 +48,23 @@
                                     <span class="badge badge-estado estado-{{ inscripcion.estado }}">
                                         {{ inscripcion.get_estado_display }}
                                     </span>
+                                </td>
+                                <td>
+                                    {% if inscripcion.asistencia %}
+                                        {% if inscripcion.asistencia.estado %}
+                                            <span class="badge bg-success">
+                                                Presente
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                Ausente
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            Pendiente
+                                        </span>
+                                    {% endif %}
                                 </td>
                                 <td>
                                     {% if inscripcion.estado == 'ACTIVA' %}
