@@ -38,9 +38,4 @@ urlpatterns = [
         name='estadisticas'
     ),
     
-    path(
-        'principal/',
-        principal_usuario,
-        name='principal_usuario'
-    ),
 ]
