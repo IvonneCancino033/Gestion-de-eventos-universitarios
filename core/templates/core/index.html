@@ -1,45 +1,92 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Inicio - Eventos Universitarios{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-  <h2 class="fw-bold text-dark">Bienvenid@, {{ user.username }}</h2>
-</div>
-
-<div class="row g-4">
-  <!-- Tarjeta de Buscar Eventos / ver eventos -->
-  <div class="col-md-5 col-lg-4">
-    <div class="card card-custom p-3">
-      <div class="card-body">
-        <div class="icon-box-red mb-3">
-          <i class="bi bi-search fs-4"></i>
-        </div>
-        <h5 class="card-title fw-bold">Buscar eventos</h5>
-        <p class="card-text text-muted small">
-          Encuentra actividades por nombre, categoría, fecha o estado.
-        </p>
-        <a href="{% url 'buscar_eventos'%}" class="btn btn-primary-custom w-100 mt-2">Buscar Eventos</a>
+<!-- encabezado en dos columnas: texto a la izquierda, monitos a la derecha -->
+<section class="hero-inicio">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <p class="hero-etiqueta"><span class="punto"></span> Hola, {{ user.username }}</p>
+      <h1>Los eventos de la U, en un solo lugar.</h1>
+      <p class="hero-texto">
+        Charlas, talleres, ferias y más. Encuentra lo que pasa en el campus, inscríbete y no te pierdas nada.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'buscar_eventos' %}" class="btn btn-primary-custom btn-lg">Buscar eventos</a>
+        {% for grupo in user.groups.all %}
+          {% if grupo.name == "Participante" %}
+            <a href="{% url 'mis_inscripciones' %}" class="btn btn-outline-secondary btn-lg">Mis inscripciones</a>
+          {% endif %}
+        {% endfor %}
       </div>
     </div>
-  </div>
 
-  <!-- Tarjeta de Gestión de Categorías, solo para administradores -->
-  {% if es_admin %}
-  <div class="col-md-5 col-lg-4">
-    <div class="card card-custom p-3">
-      <div class="card-body">
-        <div class="icon-box-red mb-3">
-          <i class="bi bi-tags-fill fs-4"></i>
-        </div>
-        <h5 class="card-title fw-bold">Gestión de Categorías</h5>
-        <p class="card-text text-muted small">
-          Administra los tipos de eventos disponibles en el sistema.
-        </p>
-        <a href="{% url 'lista_categorias' %}" class="btn btn-primary-custom w-100 mt-2">Ver Categorías</a>
-      </div>
+    <div class="col-lg-6 text-center">
+      <img src="{% static 'img/monitos-utalca.svg' %}" alt="" class="monitos" aria-hidden="true">
     </div>
   </div>
-  {% endif %}
-</div>
+</section>
+
+<!-- accesos rapidos: fila de tarjetas con icono de color -->
+<section class="accesos">
+  <div class="row g-3">
+    <!-- Tarjeta de Buscar Eventos / ver eventos -->
+    <div class="col-sm-6 col-lg-3">
+      <a href="{% url 'buscar_eventos'%}" class="acceso">
+        <span class="acceso-icono icono-amarillo"><i class="bi bi-search"></i></span>
+        <span>
+          <span class="acceso-titulo">Buscar eventos</span>
+          <span class="acceso-texto">Por nombre, categoría, fecha o estado</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- solo participantes -->
+    {% for grupo in user.groups.all %}
+      {% if grupo.name == "Participante" %}
+      <div class="col-sm-6 col-lg-3">
+        <a href="{% url 'mis_inscripciones' %}" class="acceso">
+          <span class="acceso-icono icono-rosado"><i class="bi bi-ticket-perforated"></i></span>
+          <span>
+            <span class="acceso-titulo">Mis inscripciones</span>
+            <span class="acceso-texto">Los eventos a los que vas</span>
+          </span>
+        </a>
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- organizadores y administradores -->
+    {% for grupo in user.groups.all %}
+      {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
+        {% ifchanged %}
+        <div class="col-sm-6 col-lg-3">
+          <a href="{% url 'consultar_inscripciones' %}" class="acceso">
+            <span class="acceso-icono icono-menta"><i class="bi bi-people"></i></span>
+            <span>
+              <span class="acceso-titulo">Inscripciones</span>
+              <span class="acceso-texto">Quiénes van a cada evento</span>
+            </span>
+          </a>
+        </div>
+        {% endifchanged %}
+      {% endif %}
+    {% endfor %}
+
+    <!-- Tarjeta de Gestión de Categorías, solo para administradores -->
+    {% if es_admin %}
+    <div class="col-sm-6 col-lg-3">
+      <a href="{% url 'lista_categorias' %}" class="acceso">
+        <span class="acceso-icono icono-oscuro"><i class="bi bi-tags"></i></span>
+        <span>
+          <span class="acceso-titulo">Gestión de Categorías</span>
+          <span class="acceso-texto">Los tipos de eventos del sistema</span>
+        </span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
