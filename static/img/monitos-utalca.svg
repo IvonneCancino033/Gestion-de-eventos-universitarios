@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" role="img" aria-label="Monitos de la universidad: un copihue, unas uvas del Maule, un libro con lentes y un birrete">
+  <!-- ===== Copihue (flor nacional), atras y alto ===== -->
+  <g id="copihue">
+    <path d="M300 400 C296 330 316 260 300 160" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M304 300 C330 280 352 286 360 300 C340 316 318 314 304 300 Z" fill="#22c55e"/>
+    <path d="M299 230 C272 214 252 220 246 232 C264 246 286 244 299 230 Z" fill="#22c55e"/>
+    <path d="M246 72 C246 36 354 36 354 72 L364 150 Q332 168 300 160 Q268 168 236 150 Z" fill="#e11d48"/>
+    <path d="M272 52 L262 150 M300 46 V160 M328 52 L338 150" stroke="#fb7185" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="282" cy="104" rx="6" ry="7.5" fill="#09090b"/>
+    <ellipse cx="318" cy="104" rx="6" ry="7.5" fill="#09090b"/>
+    <circle cx="284" cy="101" r="2" fill="#fff"/>
+    <circle cx="320" cy="101" r="2" fill="#fff"/>
+    <path d="M290 122 Q300 131 310 122" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- ===== Uvas del Maule ===== -->
+  <g id="uvas">
+    <path d="M422 270 L418 400 M450 270 L454 400" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M408 400 H420 M452 400 H464" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M436 160 V128" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+    <path d="M438 136 C452 116 476 118 482 128 C468 144 450 146 438 136 Z" fill="#22c55e"/>
+    <circle cx="398" cy="180" r="21" fill="#7c3aed"/>
+    <circle cx="436" cy="168" r="21" fill="#7c3aed"/>
+    <circle cx="474" cy="180" r="21" fill="#7c3aed"/>
+    <circle cx="392" cy="220" r="19" fill="#7c3aed"/>
+    <circle cx="480" cy="220" r="19" fill="#7c3aed"/>
+    <circle cx="436" cy="228" r="48" fill="#a78bfa"/>
+    <circle cx="418" cy="204" r="9" fill="#c4b5fd"/>
+    <ellipse cx="421" cy="226" rx="5.5" ry="7" fill="#09090b"/>
+    <ellipse cx="451" cy="226" rx="5.5" ry="7" fill="#09090b"/>
+    <circle cx="423" cy="223" r="2" fill="#fff"/>
+    <circle cx="453" cy="223" r="2" fill="#fff"/>
+    <path d="M426 244 Q436 254 446 244" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="410" cy="243" rx="6" ry="3.5" fill="#f9a8d4"/>
+    <ellipse cx="462" cy="243" rx="6" ry="3.5" fill="#f9a8d4"/>
+  </g>
+
+  <!-- ===== Libro con lentes ===== -->
+  <g id="libro" transform="translate(-22 0)">
+    <path d="M96 344 L92 400 M134 344 L138 400" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M82 400 H94 M136 400 H148" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M60 282 C40 290 34 310 44 322" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <rect x="60" y="214" width="112" height="132" rx="18" fill="#f0b100"/>
+    <rect x="60" y="214" width="24" height="132" rx="12" fill="#d48f00"/>
+    <rect x="158" y="226" width="10" height="108" rx="4" fill="#fff8e5"/>
+    <circle cx="110" cy="268" r="15" fill="#fff" stroke="#18181b" stroke-width="4"/>
+    <circle cx="146" cy="268" r="15" fill="#fff" stroke="#18181b" stroke-width="4"/>
+    <path d="M125 266 H131" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="112" cy="270" r="5" fill="#09090b"/>
+    <circle cx="148" cy="270" r="5" fill="#09090b"/>
+    <path d="M116 302 Q128 313 140 302" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M100 236 H150" stroke="#fff8e5" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  </g>
+
+  <!-- ===== Birrete (al frente) ===== -->
+  <g id="birrete">
+    <path d="M236 360 L232 404 M284 360 L288 404" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M222 404 H234 M286 404 H298" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M200 300 C182 296 176 280 182 268" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M178 262 l4 -10 M182 268 l-10 -4" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="198" y="250" width="124" height="112" rx="28" fill="#61f7cf"/>
+    <rect x="198" y="250" width="124" height="112" rx="28" fill="none" stroke="#019d91" stroke-width="3" opacity=".35"/>
+    <rect x="222" y="232" width="76" height="28" rx="8" fill="#18181b"/>
+    <path d="M260 196 L336 222 L260 248 L184 222 Z" fill="#27272a"/>
+    <path d="M260 222 L320 232 V266" fill="none" stroke="#f0b100" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="320" cy="270" r="6" fill="#f0b100"/>
+    <circle cx="260" cy="222" r="5" fill="#f0b100"/>
+    <ellipse cx="240" cy="298" rx="6" ry="7.5" fill="#09090b"/>
+    <ellipse cx="280" cy="298" rx="6" ry="7.5" fill="#09090b"/>
+    <circle cx="242" cy="295" r="2" fill="#fff"/>
+    <circle cx="282" cy="295" r="2" fill="#fff"/>
+    <path d="M248 318 Q260 330 272 318" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="226" cy="316" rx="7" ry="4" fill="#ff8fb1" opacity=".8"/>
+    <ellipse cx="294" cy="316" rx="7" ry="4" fill="#ff8fb1" opacity=".8"/>
+  </g>
+
+  <!-- ===== destellos ===== -->
+  <path d="M200 92 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z" fill="#f0b100"/>
+  <path d="M468 70 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#019d91"/>
+  <circle cx="44" cy="168" r="7" fill="#61f7cf"/>
+  <circle cx="372" cy="94" r="5" fill="#ff8fb1"/>
+  <circle cx="170" cy="150" r="4" fill="#a78bfa"/>
+</svg>
