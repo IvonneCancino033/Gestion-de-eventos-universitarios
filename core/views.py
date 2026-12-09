@@ -1,6 +1,7 @@
 
 #vistas de la pagina web
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
@@ -16,6 +17,7 @@ from .models.lugar import Lugar
 from .models import Inscripcion
 from django.utils.dateparse import parse_date
 from django.core.paginator import Paginator
+
 
 
 # --- VISTA PRINCIPAL ---
@@ -163,11 +165,16 @@ def eliminar_evento(request, pk):
     # Control de acceso (HU-11)
     if request.user != evento.organizador and not es_administrador(request.user):
         raise PermissionDenied("No tienes permiso para eliminar este evento.")
-        
     if request.method == 'POST':
-        evento.delete()
+        try:
+            evento.delete()
+            messages.success(request, "Evento eliminado correctamente.")
+        except ProtectedError:
+            # las inscripciones usan on_delete=PROTECT, así que no se puede borrar un evento con inscritos
+            messages.error(request, "No se puede eliminar porque tiene inscripciones. Cancélalo en su lugar.")
     return redirect('buscar_eventos')
 
+    
 @login_required
 def reagendar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
