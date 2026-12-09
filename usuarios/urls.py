@@ -11,4 +11,5 @@ urlpatterns = [
     path("estado/<int:pk>/", views.cambiar_estado_usuario, name="cambiar_estado"),
     path("registro/", views.registro, name="registro"),  # registro publico (HU-02)
     path("roles/<int:pk>/", views.asignar_roles, name="roles"),  # asignar roles (HU-04)
+    path("perfil/", views.mi_perfil, name="perfil"),  # perfil propio (HU-21)
 ]

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Mi perfil{% endblock %}
+
+{% block content %}
+<div class="mx-auto py-4" style="max-width: 600px;">
+
+  <!-- mensajes de éxito o error -->
+  {% for mensaje in messages %}
+    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+      {{ mensaje }}
+    </div>
+  {% endfor %}
+
+  <!-- datos del usuario con sesión iniciada -->
+  <div class="card card-custom shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h2 class="fw-bold text-dark h4 mb-4">Mi perfil</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Usuario</dt>
+        <dd class="col-sm-8">{{ user.username }}</dd>
+
+        <dt class="col-sm-4">Nombre</dt>
+        <dd class="col-sm-8">{{ user.first_name|default:"—" }} {{ user.last_name }}</dd>
+
+        <dt class="col-sm-4">Correo</dt>
+        <dd class="col-sm-8">{{ user.email|default:"—" }}</dd>
+
+        <dt class="col-sm-4">Rol</dt>
+        <dd class="col-sm-8">
+          {% for rol in roles %}
+            <span class="badge badge-estado estado-DISPONIBLE">{{ rol.name }}</span>
+          {% empty %}
+            Sin rol asignado
+          {% endfor %}
+        </dd>
+
+        <dt class="col-sm-4">Registrado el</dt>
+        <dd class="col-sm-8">{{ user.date_joined|date:"d/m/Y" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- cambiar contraseña en la misma página -->
+  <div class="card card-custom shadow-sm">
+    <div class="card-body p-4">
+      <h3 class="fw-bold text-dark h5 mb-3">Cambiar contraseña</h3>
+
+      <form method="post">
+        {% csrf_token %}
+         <!-- campo oculto para que el navegador sepa de qué cuenta es la contraseña -->
+        <input type="hidden" name="username" autocomplete="username" value="{{ user.username }}">
+        {% for campo in formulario %}
+        <div class="mb-3">
+          <label for="{{ campo.id_for_label }}" class="form-label small fw-semibold">{{ campo.label }}</label>
+          {{ campo }}
+          {% for error in campo.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        {% include "barra_seguridad.html" with campo="id_new_password1" %}
+
+        <button type="submit" class="btn btn-primary-custom w-100">Guardar nueva contraseña</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}

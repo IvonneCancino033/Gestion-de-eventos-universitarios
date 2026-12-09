@@ -4,6 +4,8 @@ from django.contrib.auth.models import Group, User
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import AsignarRolesForm, RegistroForm, UsuarioCrearForm, UsuarioEditarForm
 from django.core.paginator import Paginator
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 
 
 @login_required
@@ -104,3 +106,23 @@ def asignar_roles(request, pk):
         # muestra marcados los roles que ya tiene
         formulario = AsignarRolesForm(initial={"roles": usuario.groups.all()})
     return render(request, "usuarios/asignar_roles.html", {"formulario": formulario, "usuario_editado": usuario})
+
+# HU-21: perfil del usuario con sesión iniciada y cambio de contraseña en la misma página
+@login_required
+def mi_perfil(request):
+    # formulario de django que pide la contraseña actual, la nueva y su confirmación
+    formulario = PasswordChangeForm(user=request.user, data=request.POST or None)
+
+    # le agrega el estilo de bootstrap a los campos
+    for campo in formulario.fields.values():
+        campo.widget.attrs["class"] = "form-control"
+
+    if request.method == "POST" and formulario.is_valid():
+        formulario.save()  # guarda la nueva contraseña con hash
+        # actualiza la sesión para que el usuario no quede deslogueado
+        update_session_auth_hash(request, formulario.user)
+        messages.success(request, "Tu contraseña se cambió correctamente.")
+        return redirect("usuarios:perfil")
+
+    roles = request.user.groups.all()
+    return render(request, "usuarios/mi_perfil.html", {"roles": roles, "formulario": formulario})

@@ -66,16 +66,18 @@
             {% endif %}
           {% endfor %}
         </ul>
-
+        
         <div class="d-flex align-items-center gap-3 ms-auto">
-          <span class="text-white small">
+          <!-- botón con el nombre de usuario: lleva a mi perfil -->
+          <a href="{% url 'usuarios:perfil' %}" class="btn btn-outline-custom btn-sm rounded-2" title="Mi perfil">
             <i class="bi bi-person-circle"></i> {{ user.username }}
-          </span>
+          </a>
           <form method="post" action="{% url 'logout' %}" class="d-inline">
             {% csrf_token %}
             <button type="submit" class="btn btn-outline-custom btn-sm rounded-2">Cerrar sesión</button>
           </form>
         </div>
+
         {% endif %}
       </div>
     </div>
