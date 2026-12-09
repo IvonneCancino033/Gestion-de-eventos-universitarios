@@ -1,0 +1,16 @@
+{% load static %}
+<!-- barra de seguridad compartida: recibe "campo", el id del input de la contraseña nueva -->
+<div class="mb-3" id="seguridad-contrasena" data-campo="{{ campo }}">
+  <div class="small fw-semibold mb-1">Seguridad de la contraseña</div>
+  <div class="progress" style="height: 8px;">
+    <div id="barra-seguridad" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+  </div>
+  <!-- requisitos, se marcan en verde cuando se cumplen -->
+  <ul class="list-unstyled small mt-2 mb-0">
+    <li id="req-largo" class="text-muted">○ Al menos 8 caracteres</li>
+    <li id="req-letras" class="text-muted">○ Tiene letras (no solo números)</li>
+    <li id="req-numero" class="text-muted">○ Tiene al menos un número</li>
+    <li id="req-mayuscula" class="text-muted">○ Tiene una mayúscula o un símbolo</li>
+  </ul>
+</div>
+<script src="{% static 'js/seguridad_contrasena.js' %}"></script>
