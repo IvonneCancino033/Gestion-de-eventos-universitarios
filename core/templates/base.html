@@ -41,10 +41,10 @@
           {% for grupo in user.groups.all %}
             {% if grupo.name == "Participante" %}
               <li class="nav-item"><a class="nav-link" href="{% url 'mis_inscripciones' %}">Mis inscripciones</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'principal_usuario' %}">Asistencia</a></li>
-            {% endif %}
-          {% endfor %}
-
+              {% endif %}
+            {% endfor %}
+              
+              
          
           <!-- organizadores y administradores ven el enlace a inscripciones -->
           {% for grupo in user.groups.all %}
@@ -65,8 +65,6 @@
               <li class="nav-item"><a class="nav-link" href="{% url 'lista_lugares' %}">Lugares</a></li>
             {% endif %}
           {% endfor %}
-
-
         </ul>
 
         <div class="d-flex align-items-center gap-3 ms-auto">
