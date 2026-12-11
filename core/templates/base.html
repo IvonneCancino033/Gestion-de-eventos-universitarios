@@ -36,26 +36,17 @@
         {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto ms-3">
           <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">Inicio</a></li>
-         
-          <!-- solo participantes ven el enlace a sus inscripciones -->
-          {% for grupo in user.groups.all %}
-            {% if grupo.name == "Participante" %}
-              <li class="nav-item"><a class="nav-link" href="{% url 'mis_inscripciones' %}">Mis inscripciones</a></li>
-              {% endif %}
-            {% endfor %}
-              
-              
-         
-          <!-- organizadores y administradores ven el enlace a inscripciones -->
-          {% for grupo in user.groups.all %}
-            {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
-              {% ifchanged %}
-              <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'pagina_principal_asistencia' %}">Asistencia</a></li>
-              {% endifchanged %}
-            {% endif %}
-          {% endfor %}
 
+          <!-- quien puede inscribirse ve sus inscripciones (participante, organizador y admin) -->
+          {% if perms.core.add_inscripcion %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'mis_inscripciones' %}">Mis inscripciones</a></li>
+          {% endif %}
+
+          <!-- quien puede crear eventos ve inscripciones y asistencia (organizador y admin) -->
+          {% if perms.core.add_evento %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'pagina_principal_asistencia' %}">Asistencia</a></li>
+          {% endif %}
 
           <!-- solo administradores ven el enlace a usuarios, categorias y lugares -->
           {% for grupo in user.groups.all %}

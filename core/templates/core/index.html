@@ -15,11 +15,9 @@
       </p>
       <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'buscar_eventos' %}" class="btn btn-primary-custom btn-lg">Buscar eventos</a>
-        {% for grupo in user.groups.all %}
-          {% if grupo.name == "Participante" %}
-            <a href="{% url 'mis_inscripciones' %}" class="btn btn-outline-secondary btn-lg">Mis inscripciones</a>
-          {% endif %}
-        {% endfor %}
+        {% if perms.core.add_inscripcion %}
+          <a href="{% url 'mis_inscripciones' %}" class="btn btn-outline-secondary btn-lg">Mis inscripciones</a>
+        {% endif %}
       </div>
     </div>
 
@@ -43,37 +41,31 @@
       </a>
     </div>
 
-    <!-- solo participantes -->
-    {% for grupo in user.groups.all %}
-      {% if grupo.name == "Participante" %}
-      <div class="col-sm-6 col-lg-3">
-        <a href="{% url 'mis_inscripciones' %}" class="acceso">
-          <span class="acceso-icono icono-rosado"><i class="bi bi-ticket-perforated"></i></span>
-          <span>
-            <span class="acceso-titulo">Mis inscripciones</span>
-            <span class="acceso-texto">Los eventos a los que vas</span>
-          </span>
-        </a>
-      </div>
-      {% endif %}
-    {% endfor %}
+    <!-- quien puede inscribirse (participante, organizador y admin) -->
+    {% if perms.core.add_inscripcion %}
+    <div class="col-sm-6 col-lg-3">
+      <a href="{% url 'mis_inscripciones' %}" class="acceso">
+        <span class="acceso-icono icono-rosado"><i class="bi bi-ticket-perforated"></i></span>
+        <span>
+          <span class="acceso-titulo">Mis inscripciones</span>
+          <span class="acceso-texto">Los eventos a los que vas</span>
+        </span>
+      </a>
+    </div>
+    {% endif %}
 
     <!-- organizadores y administradores -->
-    {% for grupo in user.groups.all %}
-      {% if grupo.name == "Organizador" or grupo.name == "Administrador" %}
-        {% ifchanged %}
-        <div class="col-sm-6 col-lg-3">
-          <a href="{% url 'consultar_inscripciones' %}" class="acceso">
-            <span class="acceso-icono icono-menta"><i class="bi bi-people"></i></span>
-            <span>
-              <span class="acceso-titulo">Inscripciones</span>
-              <span class="acceso-texto">Quiénes van a cada evento</span>
-            </span>
-          </a>
-        </div>
-        {% endifchanged %}
-      {% endif %}
-    {% endfor %}
+    {% if perms.core.add_evento %}
+    <div class="col-sm-6 col-lg-3">
+      <a href="{% url 'consultar_inscripciones' %}" class="acceso">
+        <span class="acceso-icono icono-menta"><i class="bi bi-people"></i></span>
+        <span>
+          <span class="acceso-titulo">Inscripciones</span>
+          <span class="acceso-texto">Quiénes van a cada evento</span>
+        </span>
+      </a>
+    </div>
+    {% endif %}
 
     <!-- Tarjeta de Gestión de Categorías, solo para administradores -->
     {% if es_admin %}

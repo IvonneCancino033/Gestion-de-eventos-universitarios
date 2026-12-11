@@ -11,7 +11,7 @@ class Command(BaseCommand):
         organizador, _ = Group.objects.get_or_create(name="Organizador")
         administrador, _ = Group.objects.get_or_create(name="Administrador")
 
-        # participante: ver eventos e inscribirse o cancelar su inscripcion
+        # participante: ver eventos e inscribirse o cancelar su inscripción
         participante.permissions.set(Permission.objects.filter(
             content_type__app_label="core",
             codename__in=[
@@ -22,15 +22,17 @@ class Command(BaseCommand):
             ]
         ))
 
-        # organizador: gestionar sus eventos, ver inscritos y tomar asistencia
+        # organizador: todo lo del participante + gestionar sus eventos, ver inscritos y tomar asistencia
         organizador.permissions.set(Permission.objects.filter(
             content_type__app_label="core",
             codename__in=[
                 "view_evento",
+                "add_inscripcion",      # como participante: inscribirse
+                "view_inscripcion",
+                "change_inscripcion",   # como participante: cancelar su inscripción
                 "add_evento",
                 "change_evento",
                 "delete_evento",
-                "view_inscripcion",
                 "view_asistencia",
                 "change_asistencia",
             ]

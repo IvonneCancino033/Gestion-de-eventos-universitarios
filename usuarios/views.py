@@ -93,18 +93,19 @@ def asignar_roles(request, pk):
     if request.method == "POST":
         formulario = AsignarRolesForm(request.POST)
         if formulario.is_valid():
-            roles = formulario.cleaned_data["roles"]
+            rol = formulario.cleaned_data["rol"]
             # un administrador no puede quitarse su propio rol, para no quedar sin acceso
             es_admin = usuario.groups.filter(name="Administrador").exists()
-            if usuario == request.user and es_admin and not roles.filter(name="Administrador").exists():
+            if usuario == request.user and es_admin and rol.name != "Administrador":
                 messages.error(request, "No puedes quitarte tu propio rol de Administrador.")
                 return redirect("usuarios:lista")
-            usuario.groups.set(roles)
-            messages.success(request, f"Roles de {usuario.username} actualizados.")
+            # se reemplazan sus grupos por un solo rol
+            usuario.groups.set([rol])
+            messages.success(request, f"Rol de {usuario.username} actualizado a {rol.name}.")
             return redirect("usuarios:lista")
     else:
-        # muestra marcados los roles que ya tiene
-        formulario = AsignarRolesForm(initial={"roles": usuario.groups.all()})
+        # muestra marcado el rol que ya tiene
+        formulario = AsignarRolesForm(initial={"rol": usuario.groups.first()})
     return render(request, "usuarios/asignar_roles.html", {"formulario": formulario, "usuario_editado": usuario})
 
 # HU-21: perfil del usuario con sesión iniciada y cambio de contraseña en la misma página

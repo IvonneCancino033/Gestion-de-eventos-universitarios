@@ -11,12 +11,12 @@
     <div class="card card-custom shadow-sm">
         <div class="card-body p-4">
             <!-- pide confirmar antes de guardar -->
-            <form method="POST" onsubmit="return confirm('¿Confirmas los roles de {{ usuario_editado.username }}?');">
+            <form method="POST" onsubmit="return confirm('¿Confirmas el rol de {{ usuario_editado.username }}?');">
                 {% csrf_token %}
-                <p class="fw-semibold mb-2">Selecciona uno o más roles</p>
+                <p class="fw-semibold mb-2">Selecciona un rol</p>
 
-                <!-- un recuadro por cada rol -->
-                {% for opcion in formulario.roles %}
+                <!-- una opción por cada rol (solo se puede elegir uno) -->
+                {% for opcion in formulario.rol %}
                     <div class="form-check mb-2">
                         {{ opcion.tag }}
                         <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label>
