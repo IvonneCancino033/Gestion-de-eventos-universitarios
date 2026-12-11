@@ -1,5 +1,3 @@
-
-#vistas de la pagina web
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.contrib.auth.decorators import login_required, permission_required
@@ -78,7 +76,7 @@ def editar_categoria(request, pk):
 def lista_eventos(request):
     eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
 
-    # Issue Ocultar eventos finalizados si el usuario no es organizador ni admin
+    # Ocultar eventos finalizados si el usuario no es organizador ni admin
     es_admin = es_administrador(request.user)
     # Si tampoco es organizador de ningún evento, filtramos los finalizados para participantes
     if not es_admin and not request.user.groups.filter(name="Organizador").exists():
@@ -263,6 +261,9 @@ def inscribirse_en_evento(request, pk):
         #no se puede inscribir en un evento terminado
             elif evento.fecha_fin <= timezone.now():
                 messages.error (request, "Este evento ha finalizado.") 
+        #el organizador puede participar en eventos de otros, pero no en el suyo
+            elif evento.organizador == request.user:
+                messages.error(request, "No puedes inscribirte en tu propio evento.")
         #no puede tener dos inscripciones activas en el mismo evento 
 
             elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
@@ -279,9 +280,8 @@ def inscribirse_en_evento(request, pk):
     return redirect ('buscar_eventos')
 
 # HU-14: consultar inscripciones de un evento
-
 @login_required
-@grupo_requerido("Organizador", "Administrador")
+@permission_required("core.add_evento", raise_exception=True)
 def consultar_inscripciones(request):
     #  solo los eventos de este organizador
     mis_eventos = Evento.objects.filter(organizador=request.user).order_by('-fecha_inicio')
@@ -365,7 +365,7 @@ def cambiar_estado_lugar(request, pk):
 
 # --- MIS INSCRIPCIONES (participante) ---
 @login_required
-@grupo_requerido("Participante")
+@permission_required("core.add_inscripcion", raise_exception=True)
 def mis_inscripciones(request):
     # solo las inscripciones del usuario conectado, las más recientes primero
     inscripciones = (

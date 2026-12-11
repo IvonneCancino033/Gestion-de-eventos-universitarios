@@ -115,16 +115,13 @@
                             </div>
                             {% endif %}
 
-                            <!-- Botón para inscribirse (solo participantes) -->
-                            {% for grupo in user.groups.all %}
-                                {% if grupo.name == "Participante" %}
+                            <!-- Botón para inscribirse (quien tenga el permiso, salvo en su propio evento) -->
+                            {% if perms.core.add_inscripcion and evento.organizador != user %}
                                 <form method="post" action="{% url 'inscribirse_en_evento' evento.pk %}" class="d-flex justify-content-end mt-3">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-sm btn-primary-custom">Inscribirme</button>
                                 </form>
-                                {% endif %}
-                            {% endfor %}
-
+                            {% endif %}
                         </div>
                     </div>
                 </div>
