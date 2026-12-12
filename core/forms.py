@@ -143,6 +143,12 @@ class BuscarEventoForm(forms.Form):
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 
+    def __init__(self, *args, es_admin=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        # solo el administrador puede filtrar los eventos finalizados
+        if es_admin:
+            self.fields["estado"].choices = [("", "Todos")] + Evento.ESTADOS + [("FINALIZADO", "Finalizado")]
+
 # HU-06 formulario para crear y modificar lugares
 class LugarForm(forms.ModelForm):
     class Meta:

@@ -98,14 +98,12 @@
                     {% endif %}
 
                     <!-- Botón para inscribirse en este evento-->
-                    {% for grupo in user.groups.all %}
-                        {% if grupo.name == "Participante" %}
+                    {% if perms.core.add_inscripcion and evento.organizador != user and evento.estado != 'CANCELADO' and evento.estado != 'CERRADO' %}
                         <form method="post" action="{% url 'inscribirse_en_evento' evento.pk %}" class="d-flex justify-content-end">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-primary-custom">Inscribirme</button>
                         </form>
-                        {% endif %}
-                    {% endfor %}
+                    {% endif %}
                 </div>
             </div>
         </div>

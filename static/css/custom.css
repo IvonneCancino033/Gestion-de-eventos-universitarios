@@ -449,3 +449,13 @@ footer.bg-white {
 
 .acceso-titulo { display: block; font-weight: 500; font-size: .95rem; }
 .acceso-texto { display: block; font-size: .8rem; color: var(--acero); }
+
+/* evento finalizado, cancelado o cerrado: tarjeta apagada y no se puede seleccionar */
+.card-evento.evento-bloqueado {
+    opacity: .6;
+    filter: grayscale(.4);
+    cursor: not-allowed;
+}
+.card-evento.evento-bloqueado:hover {
+    border-color: var(--bs-border-color) !important;
+}

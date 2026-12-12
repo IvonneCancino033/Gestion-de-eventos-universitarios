@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models.categoria import Categoria
 from .models.evento import Evento
 from .forms import EventoForm
-from django.db.models import Count, ExpressionWrapper, F, IntegerField, Q
+from django.db.models import Case, Count, ExpressionWrapper, F, IntegerField, Q, Value, When
 from .forms import BuscarEventoForm, LugarForm
 from usuarios.permisos import grupo_requerido, es_administrador
 from django.contrib import messages
@@ -76,11 +76,9 @@ def editar_categoria(request, pk):
 def lista_eventos(request):
     eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
 
-    # Ocultar eventos finalizados si el usuario no es organizador ni admin
+    # Ocultar eventos finalizados: solo el administrador ve los eventos que ya terminaron
     es_admin = es_administrador(request.user)
-    # Si tampoco es organizador de ningún evento, filtramos los finalizados para participantes
-    if not es_admin and not request.user.groups.filter(name="Organizador").exists():
-
+    if not es_admin:
         eventos = eventos.filter(fecha_fin__gt=timezone.now())
 
     # Obtener parámetros del filtro GET (#53)
@@ -198,7 +196,9 @@ def reagendar_evento(request, pk):
 # HU-12: buscar eventos por nombre, categoría, fecha o estado
 @login_required
 def buscar_eventos(request):
-    form = BuscarEventoForm(request.GET or None)
+    es_admin = es_administrador(request.user)
+    ahora = timezone.now()
+    form = BuscarEventoForm(request.GET or None, es_admin=es_admin)
 
     # Cupos disponibles = cupo máximo - inscripciones activas
     eventos = (
@@ -211,15 +211,22 @@ def buscar_eventos(request):
                 F("cupo_maximo") - F("inscritos"), output_field=IntegerField()
             )
         )
-        .order_by("fecha_inicio") 
+        # finalizado no se guarda en la base de datos: 1 si la fecha de término ya pasó, 0 si no
+        .annotate(
+            finalizado=Case(
+                When(fecha_fin__lte=ahora, then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        )
+        # primero los que no han terminado y al final los finalizados
+        .order_by("finalizado", "fecha_inicio")
     )
 
-    # Issue #52: Ocultar eventos cuya fecha de término ya pasó si no es staff/admin ni organizador
-    es_admin = es_administrador(request.user)
-
-
-    if not es_admin and not request.user.groups.filter(name="Organizador").exists():
-        eventos = eventos.filter(fecha_fin__gt=timezone.now())
+    # Issue #52: participantes y organizadores solo ven eventos que no han terminado;
+    # el administrador ve todos para poder supervisar
+    if not es_admin:
+        eventos = eventos.filter(fecha_fin__gt=ahora)
 
     if form.is_valid():
         datos = form.cleaned_data
@@ -232,7 +239,10 @@ def buscar_eventos(request):
                 fecha_inicio__date__lte=datos["fecha"],
                 fecha_fin__date__gte=datos["fecha"],
             )
-        if datos["estado"]:
+        if datos["estado"] == "FINALIZADO":
+            # solo el administrador tiene esta opción en el filtro
+            eventos = eventos.filter(fecha_fin__lte=ahora).exclude(estado="CANCELADO")
+        elif datos["estado"]:
             eventos = eventos.filter(estado=datos["estado"])
     
     # Issue #63: Paginación de 6 eventos por página
