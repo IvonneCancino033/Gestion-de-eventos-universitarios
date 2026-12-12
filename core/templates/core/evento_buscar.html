@@ -63,10 +63,16 @@
         <div class="row g-4">
             {% for evento in eventos %}
                 <div class="col-12 col-md-6 col-lg-4">
-                    <div class="card card-evento h-100 p-4">
+                    <!-- eventos finalizados, cancelados o cerrados: tarjeta bloqueada (gris y sin botones) -->
+                    <div class="card card-evento h-100 p-4 {% if evento.finalizado or evento.estado == 'CANCELADO' or evento.estado == 'CERRADO' %}evento-bloqueado{% endif %}">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <span class="categoria">{{ evento.categoria.nombre }}</span>
-                            <span class="badge badge-estado estado-{{ evento.estado }}">{{ evento.get_estado_display }}</span>
+                            <!-- finalizado se calcula con la fecha de término, no es un estado guardado -->
+                            {% if evento.finalizado and evento.estado != 'CANCELADO' %}
+                                <span class="badge bg-secondary">Finalizado</span>
+                            {% else %}
+                                <span class="badge badge-estado estado-{{ evento.estado }}">{{ evento.get_estado_display }}</span>
+                            {% endif %}
                         </div>
 
                         <h2 class="h5 mb-3">{{ evento.nombre }}</h2>
@@ -99,8 +105,8 @@
                                 {% endif %}
                             </div>
                             
-                            <!-- Botones del organizador o staff -->
-                            {% if user == evento.organizador or es_admin %}
+                            <!-- Botones del organizador o staff (no aparecen en eventos finalizados ni cancelados) -->
+                            {% if user == evento.organizador or es_admin %}{% if not evento.finalizado and evento.estado != 'CANCELADO' %}
                             <div class="d-flex flex-wrap gap-1 justify-content-end mt-3">
                                 <a href="{% url 'editar_evento' evento.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
                                 <a href="{% url 'reagendar_evento' evento.pk %}" class="btn btn-outline-info btn-sm">Reagendar</a>
@@ -113,10 +119,10 @@
                                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar permanentemente este evento?');">Eliminar</button>
                                 </form>
                             </div>
-                            {% endif %}
+                            {% endif %}{% endif %}
 
-                            <!-- Botón para inscribirse (quien tenga el permiso, salvo en su propio evento) -->
-                            {% if perms.core.add_inscripcion and evento.organizador != user %}
+                            <!-- Botón para inscribirse (quien tenga el permiso, salvo en su propio evento y en eventos finalizados, cancelados o cerrados) -->
+                            {% if perms.core.add_inscripcion and evento.organizador != user and not evento.finalizado and evento.estado != 'CANCELADO' and evento.estado != 'CERRADO' %}
                                 <form method="post" action="{% url 'inscribirse_en_evento' evento.pk %}" class="d-flex justify-content-end mt-3">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-sm btn-primary-custom">Inscribirme</button>
