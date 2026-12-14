@@ -42,12 +42,17 @@ def crear_categoria(request):
         estado = request.POST.get('estado') == 'on'
         
         if nombre and nombre.strip():
-            Categoria.objects.create(
-                nombre=nombre.strip(),
-                descripcion=descripcion.strip() if descripcion else '',
-                estado=estado
-            )
-            return redirect('lista_categorias')
+            # no se permiten dos categorías con el mismo nombre (sin importar mayúsculas)
+            if Categoria.objects.filter(nombre__iexact=nombre.strip()).exists():
+                messages.error(request, "Ya existe una categoría con ese nombre.")
+            else:
+                Categoria.objects.create(
+                    nombre=nombre.strip(),
+                    descripcion=descripcion.strip() if descripcion else '',
+                    estado=estado
+                )
+                return redirect('lista_categorias')
+
             
     return render(request, 'core/categoria_form.html')
 
@@ -61,11 +66,15 @@ def editar_categoria(request, pk):
         estado = request.POST.get('estado') == 'on'
         
         if nombre and nombre.strip():
-            categoria.nombre = nombre.strip()
-            categoria.descripcion = descripcion.strip() if descripcion else ''
-            categoria.estado = estado
-            categoria.save()
-            return redirect('lista_categorias')
+            # no compararse consigo misma al editar
+            if Categoria.objects.filter(nombre__iexact=nombre.strip()).exclude(pk=categoria.pk).exists():
+                messages.error(request, "Ya existe una categoría con ese nombre.")
+            else:
+                categoria.nombre = nombre.strip()
+                categoria.descripcion = descripcion.strip() if descripcion else ''
+                categoria.estado = estado
+                categoria.save()
+                return redirect('lista_categorias')
             
     return render(request, 'core/categoria_form.html', {'categoria': categoria})
 

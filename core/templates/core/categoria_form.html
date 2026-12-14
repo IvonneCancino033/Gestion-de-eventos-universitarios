@@ -10,6 +10,12 @@
                 <h4 class="mb-0 fw-bold">{% if categoria %}Editar{% else %}Nueva{% endif %} Categoría</h4>
             </div>
             <div class="card-body p-4">
+                <!-- mensaje de error, por ejemplo si el nombre ya existe -->
+                {% for mensaje in messages %}
+                    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
                 <form method="post">
                     {% csrf_token %}
                     <div class="mb-3">
