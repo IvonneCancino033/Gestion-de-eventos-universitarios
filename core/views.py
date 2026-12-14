@@ -40,7 +40,7 @@ def crear_categoria(request):
         nombre = request.POST.get('nombre')
         descripcion = request.POST.get('descripcion')
         estado = request.POST.get('estado') == 'on'
-        
+
         if nombre and nombre.strip():
             # no se permiten dos categorías con el mismo nombre (sin importar mayúsculas)
             if Categoria.objects.filter(nombre__iexact=nombre.strip()).exists():
@@ -177,6 +177,8 @@ def cancelar_evento(request, pk):
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
+        # las inscripciones activas también se cancelan, así el participante lo ve en Mis inscripciones
+        evento.inscripciones.filter(estado='ACTIVA').update(estado='CANCELADA')
         messages.success(request, f"El evento {evento.nombre} fue cancelado.")
     return redirect('mis_eventos')
 
