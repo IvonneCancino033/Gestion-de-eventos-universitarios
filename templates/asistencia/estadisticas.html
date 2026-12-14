@@ -10,13 +10,16 @@
         
         <h2>Estadísticas del evento</h2>
         <div>
-            {% if evento.estado == "DISPONIBLE" %}
-                <span class="badge rounded-pill bg-success">Disponible</span>
+            {% if evento.estado == "CANCELADO" %}
+                <span class="badge rounded-pill bg-warning">Cancelado</span>
+            {% elif finalizado %}
+                <span class="badge rounded-pill bg-secondary">Finalizado</span>
+            {% elif evento.estado == "REAGENDADO" %}
+                <span class="badge rounded-pill bg-info">Reagendado</span>
             {% elif evento.estado == "CERRADO" %}
                 <span class="badge rounded-pill bg-danger">Cerrado</span>
             {% else %}
-            
-                <span class="badge rounded-pill bg-warning">Cancelado</span>
+                <span class="badge rounded-pill bg-success">Disponible</span>
             {% endif %}
         </div>
         <h1 class="text-center">{{ evento.nombre }}</h1>
