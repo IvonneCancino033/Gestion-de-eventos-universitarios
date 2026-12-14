@@ -1,6 +1,6 @@
 
 from django.urls import path
-from .views.pagina_principal_asistencia import principal_staff, principal_usuario
+from .views.pagina_principal_asistencia import principal_staff
 from .views.asistencia_views import buscar_participante
 from .views.registrar_asistencia import registrar_asistencia
 from .views.mostrar_asistencia import mostrar

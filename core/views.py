@@ -13,7 +13,6 @@ from django.contrib import messages
 from django.utils import timezone
 from .models.lugar import Lugar
 from .models import Inscripcion
-from django.utils.dateparse import parse_date
 from django.core.paginator import Paginator
 
 
@@ -40,7 +39,7 @@ def crear_categoria(request):
         nombre = request.POST.get('nombre')
         descripcion = request.POST.get('descripcion')
         estado = request.POST.get('estado') == 'on'
-        
+
         if nombre and nombre.strip():
             # no se permiten dos categorías con el mismo nombre (sin importar mayúsculas)
             if Categoria.objects.filter(nombre__iexact=nombre.strip()).exists():
@@ -81,47 +80,6 @@ def editar_categoria(request, pk):
 
 
 # --- VISTAS DE EVENTOS ---
-@login_required
-def lista_eventos(request):
-    eventos = Evento.objects.select_related('categoria', 'lugar').all().order_by('-fecha_inicio')
-
-    # Ocultar eventos finalizados: solo el administrador ve los eventos que ya terminaron
-    es_admin = es_administrador(request.user)
-    if not es_admin:
-        eventos = eventos.filter(fecha_fin__gt=timezone.now())
-
-    # Obtener parámetros del filtro GET (#53)
-    categoria_id = request.GET.get('categoria', '').strip()
-    fecha_desde = request.GET.get('fecha_desde', '').strip()
-    fecha_hasta = request.GET.get('fecha_hasta', '').strip()
-
-    # Filtrar por categoría
-    if categoria_id:
-        eventos = eventos.filter(categoria_id=categoria_id)
-
-    # Filtrar por fecha desde
-    if fecha_desde:
-        f_desde = parse_date(fecha_desde)
-        if f_desde:
-            eventos = eventos.filter(fecha_inicio__date__gte=f_desde)
-
-    # Filtrar por fecha hasta
-    if fecha_hasta:
-        f_hasta = parse_date(fecha_hasta)
-        if f_hasta:
-            eventos = eventos.filter(fecha_fin__date__lte=f_hasta)
-
-    categorias = Categoria.objects.all().order_by('nombre')
-
-    return render(request, 'core/evento_list.html', {
-        'eventos': eventos,
-        'categorias': categorias,
-        'categoria_seleccionada': categoria_id,
-        'fecha_desde': fecha_desde,
-        'fecha_hasta': fecha_hasta,
-        'es_admin': es_admin,
-    })
-
 
 # un evento finalizado o cancelado ya no se puede editar, reagendar ni cancelar
 def evento_bloqueado(evento):
@@ -177,6 +135,8 @@ def cancelar_evento(request, pk):
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
+        # las inscripciones activas también se cancelan, así el participante lo ve en Mis inscripciones
+        evento.inscripciones.filter(estado='ACTIVA').update(estado='CANCELADA')
         messages.success(request, f"El evento {evento.nombre} fue cancelado.")
     return redirect('mis_eventos')
 

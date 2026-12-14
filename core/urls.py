@@ -11,7 +11,6 @@ urlpatterns = [
     path('categorias/editar/<int:pk>/', views.editar_categoria, name='editar_categoria'),
     
     # eventos 
-    path('eventos/', views.lista_eventos, name='lista_eventos'),
     path('eventos/buscar/', views.buscar_eventos, name='buscar_eventos'),
     path('eventos/mis-eventos/', views.mis_eventos, name='mis_eventos'),
     path('eventos/nuevo/', views.crear_evento, name='crear_evento'),
