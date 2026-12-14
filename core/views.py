@@ -264,6 +264,13 @@ def inscribirse_en_evento(request, pk):
             evento = Evento.objects.select_for_update().get(pk=pk) #bloquea el evento mientras un usuario se inscribe para evitar condicion de carrera
             ocupados = evento.inscripciones.filter(estado = 'ACTIVA').count()
             disponibles = evento.cupo_maximo - ocupados
+            #busca si ya está inscrito en otro evento que se cruza en horario (inicio < fin del otro y fin > inicio del otro)
+            choque = Inscripcion.objects.filter(
+                usuario=request.user,
+                estado='ACTIVA',
+                evento__fecha_inicio__lt=evento.fecha_fin,
+                evento__fecha_fin__gt=evento.fecha_inicio,
+            ).exclude(evento=evento).exclude(evento__estado='CANCELADO').select_related('evento').first()
 
         #para poder inscribirse el evento debe estar abierto a inscripciones
             if evento.estado not in ('DISPONIBLE', 'REAGENDADO'):
@@ -275,10 +282,11 @@ def inscribirse_en_evento(request, pk):
             elif evento.organizador == request.user:
                 messages.error(request, "No puedes inscribirte en tu propio evento.")
         #no puede tener dos inscripciones activas en el mismo evento 
-
             elif evento.inscripciones.filter(usuario=request.user, estado = 'ACTIVA'). exists():
                 messages.error (request, "Ya estás inscrito en este evento.")
-
+        #no puede estar inscrito en dos eventos al mismo horario
+            elif choque:
+                messages.error(request, f"No puedes inscribirte: ya estás inscrito en «{choque.evento.nombre}» en ese mismo horario.")
         #para poder inscribirse debe haber al menos un cupo
             elif disponibles <= 0:
                 messages.error(request, "No hay cupos disponibles para este evento.")
