@@ -15,6 +15,9 @@
       </p>
       <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'buscar_eventos' %}" class="btn btn-primary-custom btn-lg">Buscar eventos</a>
+        {% if perms.core.add_evento %}
+          <a href="{% url 'crear_evento' %}" class="btn btn-outline-secondary btn-lg"><i class="bi bi-plus-lg"></i> Organizar evento</a>
+        {% endif %}        
         {% if perms.core.add_inscripcion %}
           <a href="{% url 'mis_inscripciones' %}" class="btn btn-outline-secondary btn-lg">Mis inscripciones</a>
         {% endif %}
@@ -56,6 +59,15 @@
 
     <!-- organizadores y administradores -->
     {% if perms.core.add_evento %}
+    <div class="col-sm-6 col-lg-3">
+      <a href="{% url 'mis_eventos' %}" class="acceso">
+        <span class="acceso-icono icono-amarillo"><i class="bi bi-calendar-check"></i></span>
+        <span>
+          <span class="acceso-titulo">{% if es_admin %}Todos los eventos{% else %}Mis eventos{% endif %}</span>
+          <span class="acceso-texto">{% if es_admin %}Los eventos de todos los organizadores{% else %}Los eventos que organizas{% endif %}</span>
+        </span>
+      </a>
+    </div>
     <div class="col-sm-6 col-lg-3">
       <a href="{% url 'consultar_inscripciones' %}" class="acceso">
         <span class="acceso-icono icono-menta"><i class="bi bi-people"></i></span>

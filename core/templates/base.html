@@ -44,6 +44,8 @@
 
           <!-- quien puede crear eventos ve inscripciones y asistencia (organizador y admin) -->
           {% if perms.core.add_evento %}
+            <!-- el administrador ve los eventos de todos, por eso cambia el nombre -->
+            <li class="nav-item"><a class="nav-link" href="{% url 'mis_eventos' %}">{% if perms.auth.view_user %}Todos los eventos{% else %}Mis eventos{% endif %}</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'consultar_inscripciones' %}">Inscripciones</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'pagina_principal_asistencia' %}">Asistencia</a></li>
           {% endif %}

@@ -168,3 +168,53 @@ class LugarForm(forms.ModelForm):
         if repetido.exists():
             raise forms.ValidationError('Ya existe un lugar con ese nombre.')
         return nombre
+
+# Issue #92: filtros de la página Mis eventos
+class MisEventosFiltroForm(forms.Form):
+    nombre = forms.CharField(
+        label="Nombre",
+        required=False,
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: Torneo de fútbol"}),
+    )
+    # todas las categorías y lugares, también los desactivados, porque los eventos antiguos pueden tenerlos
+    categoria = forms.ModelChoiceField(
+        label="Categoría",
+        queryset=Categoria.objects.all(),
+        required=False,
+        empty_label="Todas",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    lugar = forms.ModelChoiceField(
+        label="Lugar",
+        queryset=Lugar.objects.all(),
+        required=False,
+        empty_label="Todos",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    # el organizador sí puede filtrar sus eventos finalizados
+    estado = forms.ChoiceField(
+        label="Estado",
+        required=False,
+        choices=[("", "Todos")] + Evento.ESTADOS + [("FINALIZADO", "Finalizado")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    desde = forms.DateField(
+        label="Desde",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"),
+    )
+    hasta = forms.DateField(
+        label="Hasta",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"),
+    )
+
+    # la fecha desde no puede ser mayor que la fecha hasta
+    def clean(self):
+        datos = super().clean()
+        desde = datos.get("desde")
+        hasta = datos.get("hasta")
+        if desde and hasta and desde > hasta:
+            self.add_error("hasta", "La fecha hasta debe ser igual o posterior a la fecha desde.")
+        return datos

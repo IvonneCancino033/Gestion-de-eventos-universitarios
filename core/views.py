@@ -7,7 +7,7 @@ from .models.categoria import Categoria
 from .models.evento import Evento
 from .forms import EventoForm
 from django.db.models import Case, Count, ExpressionWrapper, F, IntegerField, Q, Value, When
-from .forms import BuscarEventoForm, LugarForm
+from .forms import BuscarEventoForm, LugarForm, MisEventosFiltroForm
 from usuarios.permisos import grupo_requerido, es_administrador
 from django.contrib import messages
 from django.utils import timezone
@@ -122,7 +122,7 @@ def crear_evento(request):
             evento = form.save(commit=False)
             evento.organizador = request.user # asigna el usuario en sesion
             evento.save()
-            return redirect('buscar_eventos')
+            return redirect('mis_eventos')
     else:
         form = EventoForm()
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Organizar Nuevo Evento'})
@@ -138,7 +138,7 @@ def editar_evento(request, pk):
         form = EventoForm(request.POST, instance=evento)
         if form.is_valid():
             form.save()
-            return redirect('buscar_eventos')
+            return redirect('mis_eventos')
     else:
         form = EventoForm(instance=evento)
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Modificar Evento'})
@@ -153,7 +153,7 @@ def cancelar_evento(request, pk):
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
-    return redirect('buscar_eventos')
+    return redirect('mis_eventos')
 
 @login_required
 def eliminar_evento(request, pk):
@@ -168,7 +168,7 @@ def eliminar_evento(request, pk):
         except ProtectedError:
             # las inscripciones usan on_delete=PROTECT, así que no se puede borrar un evento con inscritos
             messages.error(request, "No se puede eliminar porque tiene inscripciones. Cancélalo en su lugar.")
-    return redirect('buscar_eventos')
+    return redirect('mis_eventos')
 
     
 @login_required
@@ -185,7 +185,7 @@ def reagendar_evento(request, pk):
             evento_editado = form.save(commit=False)
             evento_editado.estado = 'REAGENDADO'
             evento_editado.save()
-            return redirect('buscar_eventos')
+            return redirect('mis_eventos')
     else:
         form = EventoForm(instance=evento)
         
@@ -251,6 +251,72 @@ def buscar_eventos(request):
     eventos = paginator.get_page(page_number)
 
     return render(request, "core/evento_buscar.html", {"form": form, "eventos": eventos, "es_admin": es_admin})
+
+# Issue #92: Mis eventos del organizador
+@login_required
+@permission_required("core.add_evento", raise_exception=True)
+def mis_eventos(request):
+    es_admin = es_administrador(request.user)
+    ahora = timezone.now()
+    form = MisEventosFiltroForm(request.GET or None)
+
+    eventos = (
+        Evento.objects.select_related("categoria", "lugar", "organizador")
+        .annotate(
+            inscritos=Count("inscripciones", filter=Q(inscripciones__estado="ACTIVA"))
+        )
+        # 1 si el evento ya terminó, 0 si no (igual que en buscar eventos)
+        .annotate(
+            finalizado=Case(
+                When(fecha_fin__lte=ahora, then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        )
+        # primero los que no han terminado y al final los finalizados
+        .order_by("finalizado", "fecha_inicio")
+    )
+
+    # el organizador ve solo sus eventos, el administrador ve todos
+    if not es_admin:
+        eventos = eventos.filter(organizador=request.user)
+
+    if form.is_valid():
+        datos = form.cleaned_data
+        if datos["nombre"]:
+            eventos = eventos.filter(nombre__icontains=datos["nombre"].strip())
+        if datos["categoria"]:
+            eventos = eventos.filter(categoria=datos["categoria"])
+        if datos["lugar"]:
+            eventos = eventos.filter(lugar=datos["lugar"])
+        if datos["estado"] == "FINALIZADO":
+            eventos = eventos.filter(fecha_fin__lte=ahora).exclude(estado="CANCELADO")
+        elif datos["estado"] == "CANCELADO":
+            eventos = eventos.filter(estado="CANCELADO")
+        elif datos["estado"]:
+            # los finalizados se muestran como "Finalizado", así que no entran en los otros estados
+            eventos = eventos.filter(estado=datos["estado"], fecha_fin__gt=ahora)
+        # rango de fechas: eventos que ocurren (aunque sea en parte) entre desde y hasta
+        if datos["desde"]:
+            eventos = eventos.filter(fecha_fin__date__gte=datos["desde"])
+        if datos["hasta"]:
+            eventos = eventos.filter(fecha_inicio__date__lte=datos["hasta"])
+
+    # paginación de 6 eventos por página
+    paginator = Paginator(eventos, 6)
+    eventos = paginator.get_page(request.GET.get("page"))
+
+    # los filtros actuales sin el número de página, para mantenerlos al cambiar de página
+    filtros = request.GET.copy()
+    filtros.pop("page", None)
+
+    return render(request, "core/mis_eventos.html", {
+        "form": form,
+        "eventos": eventos,
+        "es_admin": es_admin,
+        "filtros": filtros.urlencode(),
+        "hay_filtros": bool(filtros),
+    })
 
 #HU-13: inscribirse en un evento 
 

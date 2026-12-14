@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}{% if es_admin %}Todos los eventos{% else %}Mis eventos{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- mensajes de exito o error -->
+    {% for mensaje in messages %}
+        <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+            {{ mensaje }}
+        </div>
+    {% endfor %}
+
+    <!-- el administrador ve los eventos de todos, el organizador solo los suyos -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            {% if es_admin %}
+                <h1 class="h3 mb-1">Todos los eventos</h1>
+                <p class="mb-0">Eventos de todos los organizadores, incluidos los finalizados.</p>
+            {% else %}
+                <h1 class="h3 mb-1">Mis eventos</h1>
+                <p class="mb-0">Los eventos que has organizado, incluidos los finalizados.</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'crear_evento' %}" class="btn btn-primary-custom"><i class="bi bi-plus-lg"></i> Organizar evento</a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card p-3 p-md-4 mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="{{ form.nombre.id_for_label }}" class="form-label">{{ form.nombre.label }}</label>
+                {{ form.nombre }}
+            </div>
+            <div class="col-6 col-md-4">
+                <label for="{{ form.categoria.id_for_label }}" class="form-label">{{ form.categoria.label }}</label>
+                {{ form.categoria }}
+            </div>
+            <div class="col-6 col-md-4">
+                <label for="{{ form.lugar.id_for_label }}" class="form-label">{{ form.lugar.label }}</label>
+                {{ form.lugar }}
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="{{ form.estado.id_for_label }}" class="form-label">{{ form.estado.label }}</label>
+                {{ form.estado }}
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="{{ form.desde.id_for_label }}" class="form-label">{{ form.desde.label }}</label>
+                {{ form.desde }}
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="{{ form.hasta.id_for_label }}" class="form-label">{{ form.hasta.label }}</label>
+                {{ form.hasta }}
+                {% for error in form.hasta.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom flex-fill">Filtrar</button>
+                <a href="{% url 'mis_eventos' %}" class="btn btn-outline-light-gris" title="Limpiar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Resultados -->
+    {% if eventos %}
+        {% with total=eventos.paginator.count %}
+            <p class="small mb-3">{{ total }} evento{{ total|pluralize }}</p>
+        {% endwith %}
+
+        <div class="card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Evento</th>
+                            {% if es_admin %}<th>Organizador</th>{% endif %}
+                            <th>Fecha</th>
+                            <th>Lugar</th>
+                            <th>Inscritos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evento in eventos %}
+                            <!-- los finalizados y cancelados se ven más claros -->
+                            <tr {% if evento.finalizado or evento.estado == 'CANCELADO' %}class="opacity-50"{% endif %}>
+                                <td>
+                                    <strong>{{ evento.nombre }}</strong><br>
+                                    <span class="small text-muted">{{ evento.categoria.nombre }}</span>
+                                </td>
+                                {% if es_admin %}<td>{{ evento.organizador.username }}</td>{% endif %}
+                                <td class="small">
+                                    {{ evento.fecha_inicio|date:"d/m/Y H:i" }}<br>
+                                    {{ evento.fecha_fin|date:"d/m/Y H:i" }}
+                                </td>
+                                <td>{{ evento.lugar.nombre }}</td>
+                                <td>{{ evento.inscritos }} / {{ evento.cupo_maximo }}</td>
+                                <td>
+                                    <!-- finalizado se calcula con la fecha de término, no es un estado guardado -->
+                                    {% if evento.finalizado and evento.estado != 'CANCELADO' %}
+                                        <span class="badge bg-secondary">Finalizado</span>
+                                    {% else %}
+                                        <span class="badge badge-estado estado-{{ evento.estado }}">{{ evento.get_estado_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <!-- ver inscritos: solo en los eventos propios -->
+                                        {% if evento.organizador == user %}
+                                            <a href="{% url 'consultar_inscripciones' %}?evento={{ evento.pk }}" class="btn btn-outline-secondary btn-sm">Inscritos</a>
+                                        {% endif %}
+                                        <!-- los finalizados y cancelados ya no se pueden modificar -->
+                                        {% if not evento.finalizado and evento.estado != 'CANCELADO' %}
+                                            <a href="{% url 'editar_evento' evento.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
+                                            <a href="{% url 'reagendar_evento' evento.pk %}" class="btn btn-outline-info btn-sm">Reagendar</a>
+                                            <form method="post" action="{% url 'cancelar_evento' evento.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-warning btn-sm" onclick="return confirm('¿Cancelar evento?');">Cancelar</button>
+                                            </form>
+                                            <form method="post" action="{% url 'eliminar_evento' evento.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar permanentemente este evento?');">Eliminar</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paginación: "filtros" trae los filtros actuales para no perderlos al cambiar de página -->
+        {% if eventos.has_other_pages %}
+            <nav class="mt-4 d-flex justify-content-center" aria-label="Paginación de eventos">
+                <ul class="pagination">
+                    {% if eventos.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ eventos.previous_page_number }}{% if filtros %}&{{ filtros }}{% endif %}">Anterior</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                    {% endif %}
+
+                    {% for num in eventos.paginator.page_range %}
+                        {% if eventos.number == num %}
+                            <li class="page-item active"><span class="page-link bg-primary-custom border-0">{{ num }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}{% if filtros %}&{{ filtros }}{% endif %}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if eventos.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ eventos.next_page_number }}{% if filtros %}&{{ filtros }}{% endif %}">Siguiente</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="card estado-vacio text-center py-5">
+            <i class="bi bi-calendar-x mb-3"></i>
+            {% if hay_filtros %}
+                <h2 class="h5">No se encontraron eventos con esos filtros.</h2>
+                <div>
+                    <a href="{% url 'mis_eventos' %}" class="btn btn-outline-light-gris btn-sm">Quitar filtros</a>
+                </div>
+            {% else %}
+                <h2 class="h5">Aún no has organizado eventos.</h2>
+                <div>
+                    <a href="{% url 'crear_evento' %}" class="btn btn-primary-custom btn-sm">Organizar evento</a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
