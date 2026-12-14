@@ -18,8 +18,8 @@ class EventoForm(forms.ModelForm):
         ]
         
         widgets = {
-            'fecha_inicio': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True}),
-            'fecha_fin': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True}),
+            'fecha_inicio': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True},format='%Y-%m-%dT%H:%M'),
+            'fecha_fin': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control', 'required': True}, format='%Y-%m-%dT%H:%M'),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'required': True}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'required': True}),
             'lugar': forms.Select(attrs={'class': 'form-select', 'required': True}),
