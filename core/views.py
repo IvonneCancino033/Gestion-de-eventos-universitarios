@@ -113,6 +113,11 @@ def lista_eventos(request):
         'es_admin': es_admin,
     })
 
+
+# un evento finalizado o cancelado ya no se puede editar, reagendar ni cancelar
+def evento_bloqueado(evento):
+    return evento.estado == 'CANCELADO' or evento.fecha_fin <= timezone.now()
+
 @login_required
 @permission_required("core.add_evento", raise_exception=True)  # solo quien puede crear eventos
 def crear_evento(request):
@@ -128,11 +133,16 @@ def crear_evento(request):
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Organizar Nuevo Evento'})
 
 @login_required
+@permission_required("core.change_evento", raise_exception=True)
 def editar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso: Solo el organizador o staff pueden modificar (HU-09)
     if request.user != evento.organizador and not es_administrador(request.user):
         raise PermissionDenied("No tienes permiso para modificar este evento.")
+        # no se puede modificar un evento finalizado o cancelado, aunque se entre escribiendo la URL
+    if evento_bloqueado(evento):
+        messages.error(request, "No se puede modificar un evento finalizado o cancelado.")
+        return redirect('mis_eventos')
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
@@ -144,18 +154,25 @@ def editar_evento(request, pk):
     return render(request, 'core/evento_form.html', {'form': form, 'titulo': 'Modificar Evento'})
 
 @login_required
+@permission_required("core.change_evento", raise_exception=True)
 def cancelar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-10)
     if request.user != evento.organizador and not es_administrador(request.user):
         raise PermissionDenied("No tienes permiso para cancelar este evento.")
+    # no se puede modificar un evento finalizado o cancelado, aunque se entre escribiendo la URL
+    if evento_bloqueado(evento):
+        messages.error(request, "No se puede modificar un evento finalizado o cancelado.")
+        return redirect('mis_eventos')
         
     if request.method == 'POST':
         evento.estado = 'CANCELADO'
         evento.save(update_fields=['estado'])
+        messages.success(request, f"El evento {evento.nombre} fue cancelado.")
     return redirect('mis_eventos')
 
 @login_required
+@permission_required("core.change_evento", raise_exception=True)
 def eliminar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     # Control de acceso (HU-11)
@@ -172,12 +189,17 @@ def eliminar_evento(request, pk):
 
     
 @login_required
+@permission_required("core.change_evento", raise_exception=True)
 def reagendar_evento(request, pk):
     evento = get_object_or_404(Evento, pk=pk)
     
     # Control de acceso: Solo organizador o staff pueden reagendar
     if request.user != evento.organizador and not es_administrador(request.user):
         raise PermissionDenied("No tienes permiso para reagendar este evento.")
+    # no se puede modificar un evento finalizado o cancelado, aunque se entre escribiendo la URL
+    if evento_bloqueado(evento):
+        messages.error(request, "No se puede modificar un evento finalizado o cancelado.")
+        return redirect('mis_eventos')
         
     if request.method == 'POST':
         form = EventoForm(request.POST, instance=evento)
