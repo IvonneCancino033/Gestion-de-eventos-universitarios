@@ -452,7 +452,7 @@ def mis_inscripciones(request):
 
 
 
-    return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones})
+    return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones, 'ahora' : timezone.now})
 
 # HU-20: cancelar inscripción
 @login_required
