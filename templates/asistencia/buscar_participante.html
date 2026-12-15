@@ -68,7 +68,7 @@
                             {% if inscripcion.estado != 'ACTIVA' %}
                                 <span class="badge bg-secondary">Inscripción cancelada</span>
                             {% elif inscripcion.evento.organizador == user %}
-                                <a href="{% url 'registrar_asistencia' inscripcion.id %}"
+                                <a href="{% url 'registrar_asistencia' inscripcion.id %}?q={{ busqueda|urlencode }}"
                                     class="btn btn-sm btn-primary">
                                     Registrar asistencia
                                 </a>
