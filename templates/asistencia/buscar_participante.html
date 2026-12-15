@@ -9,6 +9,13 @@
 
     <h2 class="fw-bold mb-4">Buscar participantes</h2>
 
+    <!-- mensajes de éxito o error -->
+    {% for mensaje in messages %}
+        <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+            {{ mensaje }}
+        </div>
+    {% endfor %}
+
     <!-- Formulario de búsqueda -->
     <form method="GET" class="d-flex mb-4">
 
@@ -57,10 +64,17 @@
                         </td>
 
                         <td>
-                            <a href="{% url 'registrar_asistencia' inscripcion.id %}"
-                                class="btn btn-sm btn-primary">
-                                Registrar asistencia
-                            </a>
+                            <!-- solo el organizador registra asistencia, y solo de inscripciones activas -->
+                            {% if inscripcion.estado != 'ACTIVA' %}
+                                <span class="badge bg-secondary">Inscripción cancelada</span>
+                            {% elif inscripcion.evento.organizador == user %}
+                                <a href="{% url 'registrar_asistencia' inscripcion.id %}?q={{ busqueda|urlencode }}"
+                                    class="btn btn-sm btn-primary">
+                                    Registrar asistencia
+                                </a>
+                            {% else %}
+                                <span class="badge bg-light text-dark">Solo lo registra el organizador</span>
+                            {% endif %}
                         </td>
 
                     </tr>

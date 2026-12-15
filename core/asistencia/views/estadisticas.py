@@ -2,7 +2,7 @@ from django.db.models import Count, Q
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404
-
+from django.utils import timezone
 
 
 from ...models import Inscripcion, Evento
@@ -63,6 +63,7 @@ def estadisticas(request, evento_id):
         'estadisticas': estadisticas,
         'porcentaje_asistencia': porcentaje_asistencia,
         'porcentaje_ausencia': porcentaje_ausencia,
+        'finalizado': evento.fecha_fin <= timezone.now(),        
     }
 
     return render(
