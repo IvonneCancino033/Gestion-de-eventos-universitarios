@@ -30,12 +30,13 @@
                         Pendiente
                     {% endif %}
                 </td>
-                {% empty %}
-
-                <p>No se encontraron participantes.</p>
-
-            {% endfor %}    
             </tr>
+            {% empty %}
+            <!-- si no hay inscritos se muestra una fila con el aviso -->
+            <tr>
+                <td colspan="4" class="text-center text-muted py-4">No se encontraron participantes.</td>
+            </tr>
+            {% endfor %}
         </tbody>
     </table>
     {% include "paginacion.html" %}

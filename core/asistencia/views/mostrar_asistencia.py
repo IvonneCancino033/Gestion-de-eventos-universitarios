@@ -23,10 +23,12 @@ def mostrar(request, evento_id):
 
 
 
+    # solo las inscripciones activas, las canceladas no cuentan para la asistencia
     inscripciones = Inscripcion.objects.filter(
-        evento=evento
-    ).select_related('asistencia')
-
+        evento=evento,
+        estado='ACTIVA'
+    ).select_related('usuario', 'asistencia').order_by('usuario__username')
+    
     paginator = Paginator(inscripciones, 30)
     
     numero_pagina = request.GET.get('page')
