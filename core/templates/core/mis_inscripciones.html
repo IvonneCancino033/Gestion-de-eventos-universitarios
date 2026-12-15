@@ -40,34 +40,34 @@
                                 <td>{{ inscripcion.evento.fecha_inicio|date:"d/m/Y H:i" }}</td>
                                 <td>{{ inscripcion.evento.lugar.nombre }}</td>
                                 <td>
-                                    <span class="badge badge-estado estado-{{ inscripcion.evento.estado }}">
-                                        {{ inscripcion.evento.get_estado_display }}
-                                    </span>
-                                </td>
+                                    <!-- finalizado se calcula con la fecha de término, no es un estado guardado -->
+                                    {% if inscripcion.evento.fecha_fin <= ahora and inscripcion.evento.estado != 'CANCELADO' %}
+                                        <span class="badge bg-secondary">Finalizado</span>
+                                    {% else %}
+                                        <span class="badge badge-estado estado-{{ inscripcion.evento.estado }}">
+                                            {{ inscripcion.evento.get_estado_display }}
+                                        </span>
+                                    {% endif %}
+                                </td>                                
                                 <td>
                                     <span class="badge badge-estado estado-{{ inscripcion.estado }}">
                                         {{ inscripcion.get_estado_display }}
                                     </span>
                                 </td>
                                 <td>
-                                    {% if inscripcion.asistencia %}
-                                        {% if inscripcion.asistencia.estado %}
-                                            <span class="badge bg-success">
-                                                Presente
-                                            </span>
-                                        {% else %}
-                                            <span class="badge bg-danger">
-                                                Ausente
-                                            </span>
-                                        {% endif %}
+                                    <!-- la asistencia solo se muestra en inscripciones activas de eventos que ya empezaron -->
+                                    {% if inscripcion.estado != 'ACTIVA' %}
+                                        <span class="text-muted">—</span>
+                                    {% elif inscripcion.evento.fecha_inicio > ahora %}
+                                        <span class="badge bg-secondary">Pendiente</span>
+                                    {% elif inscripcion.asistencia.estado %}
+                                        <span class="badge bg-success">Presente</span>
                                     {% else %}
-                                        <span class="badge bg-secondary">
-                                            Pendiente
-                                        </span>
+                                        <span class="badge bg-danger">Ausente</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    {% if inscripcion.estado == 'ACTIVA' %}
+                                    {% if inscripcion.estado == 'ACTIVA' and inscripcion.evento.fecha_fin > ahora %}
                                         <form method="post" action="{% url 'cancelar_inscripcion' inscripcion.pk %}" class="d-inline">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-outline-danger btn-sm"

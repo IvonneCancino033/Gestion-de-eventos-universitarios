@@ -94,6 +94,7 @@ def crear_evento(request):
             evento = form.save(commit=False)
             evento.organizador = request.user # asigna el usuario en sesion
             evento.save()
+            messages.success(request, f"Evento {evento.nombre} creado correctamente.")            
             return redirect('mis_eventos')
     else:
         form = EventoForm()
@@ -115,6 +116,7 @@ def editar_evento(request, pk):
         form = EventoForm(request.POST, instance=evento)
         if form.is_valid():
             form.save()
+            messages.success(request, f"Evento {evento.nombre} actualizado correctamente.")
             return redirect('mis_eventos')
     else:
         form = EventoForm(instance=evento)
@@ -176,6 +178,7 @@ def reagendar_evento(request, pk):
             evento_editado = form.save(commit=False)
             evento_editado.estado = 'REAGENDADO'
             evento_editado.save()
+            messages.success(request, f"Evento {evento_editado.nombre} reagendado correctamente.")
             return redirect('mis_eventos')
     else:
         form = EventoForm(instance=evento)
@@ -452,7 +455,7 @@ def mis_inscripciones(request):
 
 
 
-    return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones})
+    return render(request, 'core/mis_inscripciones.html', {'inscripciones': inscripciones, 'ahora' : timezone.now})
 
 # HU-20: cancelar inscripción
 @login_required
