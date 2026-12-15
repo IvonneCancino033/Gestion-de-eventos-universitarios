@@ -2,8 +2,9 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from ..forms.asistencia_form import AsistenciaForm
-
 from ...models import Inscripcion, Asistencia
+from django.contrib import messages
+from django.utils import timezone
 
 @login_required
 def registrar_asistencia(request, inscripcion_id):
@@ -15,6 +16,15 @@ def registrar_asistencia(request, inscripcion_id):
     
     if inscripcion.evento.organizador != request.user: #si no es organizador del evento no puede registrar asistencia
         raise PermissionDenied
+
+    if inscripcion.estado != 'ACTIVA' or inscripcion.evento.estado == 'CANCELADO':
+        messages.error(request, "Solo se registra asistencia de inscripciones activas en eventos no cancelados.")
+        return redirect('buscar_participante')
+
+    # no se puede registrar asistencia antes de que empiece el evento
+    if inscripcion.evento.fecha_inicio > timezone.now():
+        messages.error(request, "El evento todavía no empieza.")
+        return redirect('buscar_participante')
 
     asistencia = Asistencia.objects.get(
         inscripcion=inscripcion
