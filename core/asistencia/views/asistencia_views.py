@@ -16,13 +16,15 @@ def buscar_participante(request):
     if busqueda:
         if es_administrador(request.user):
             inscripciones = Inscripcion.objects.filter(
-            Q(usuario__username__icontains=busqueda)    
+            Q(usuario__username__icontains=busqueda),
+            estado='ACTIVA',  # solo inscripciones activas
         ).select_related('usuario','evento')
         
         else:
             inscripciones = Inscripcion.objects.filter(
             Q(usuario__username__icontains=busqueda),
-            evento__organizador=request.user    
+            evento__organizador=request.user,
+            estado='ACTIVA',  # solo inscripciones activas
         ).select_related('usuario','evento')
 
     
